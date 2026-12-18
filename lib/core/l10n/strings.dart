@@ -17,6 +17,12 @@ const Map<String, Map<String, String>> uiStrings = {
   'disclaimer': {'en': 'Important', 'ar': 'تنبيه مهم'},
   'start_here': {'en': 'Start here', 'ar': 'ابدأ من هنا'},
   'your_progress': {'en': 'Your progress', 'ar': 'تقدمك'},
+  'example_title': {'en': 'This is an example', 'ar': 'هذا مثال'},
+  'example_body': {
+    'en': 'The screen is showing sample entries so you can see how it works. They are not your records and nothing was saved.',
+    'ar': 'الشاشة تعرض مدخلات تجريبية لترى كيف تعمل. ليست سجلاتك ولم يُحفظ منها شيء.',
+  },
+  'example_clear': {'en': 'Clear the example', 'ar': 'امسح المثال'},
   'week_n': {'en': 'Week', 'ar': 'الأسبوع'},
   'day_n': {'en': 'Day', 'ar': 'اليوم'},
   'mark_done': {'en': 'Mark done', 'ar': 'تم'},

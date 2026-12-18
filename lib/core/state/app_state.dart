@@ -3,6 +3,9 @@ import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../data/app_spec.dart';
+import '../../spec.dart';
+
 class LogEntry {
   LogEntry({required this.date, required this.values, this.note = ''});
 
@@ -28,12 +31,16 @@ class AppState extends ChangeNotifier {
   static const _entriesKey = 'entries';
   static const _stepsKey = 'steps';
   static const _onboardedKey = 'onboarded';
+  static const _flagsKey = 'flags';
+  static const _exampleKey = 'example_cleared';
 
   SharedPreferences? _prefs;
   String _locale = 'en';
   List<LogEntry> _entries = [];
   Set<String> _doneSteps = {};
   bool _onboarded = false;
+  Map<String, String> _flags = {};
+  bool _exampleCleared = false;
 
   String get localeCode => _locale;
   Locale get locale => Locale(_locale);
@@ -41,6 +48,22 @@ class AppState extends ChangeNotifier {
   List<LogEntry> get entries => List.unmodifiable(_entries);
   Set<String> get doneSteps => Set.unmodifiable(_doneSteps);
   bool get onboarded => _onboarded;
+
+  /// True when nothing has been logged yet and the person has not cleared the
+  /// sample: the signature screens then draw a labelled example so the first
+  /// thing anyone sees is the screen working, not an empty box.
+  bool get showExample => _entries.isEmpty && !_exampleCleared;
+
+  List<LogEntry> get displayEntries => showExample ? exampleEntries() : entries;
+
+  int get displayDoneSteps =>
+      showExample ? (spec.stepCount ~/ 4) : _doneSteps.length;
+
+  Future<void> dismissExample() async {
+    _exampleCleared = true;
+    await _prefs?.setBool(_exampleKey, true);
+    notifyListeners();
+  }
 
   Future<void> load() async {
     _prefs = await SharedPreferences.getInstance();
@@ -56,6 +79,19 @@ class AppState extends ChangeNotifier {
     final rawSteps = _prefs?.getStringList(_stepsKey);
     _doneSteps = rawSteps == null ? <String>{} : rawSteps.toSet();
     _onboarded = _prefs?.getBool(_onboardedKey) ?? false;
+    _exampleCleared = _prefs?.getBool(_exampleKey) ?? false;
+    final rawFlags = _prefs?.getString(_flagsKey);
+    if (rawFlags != null && rawFlags.isNotEmpty) {
+      _flags = Map<String, String>.from(jsonDecode(rawFlags) as Map);
+    }
+  }
+
+  String? flag(String key) => _flags[key];
+
+  Future<void> setFlag(String key, String value) async {
+    _flags[key] = value;
+    await _prefs?.setString(_flagsKey, jsonEncode(_flags));
+    notifyListeners();
   }
 
   Future<void> setLocale(String code) async {
@@ -100,7 +136,58 @@ class AppState extends ChangeNotifier {
     _doneSteps = {};
     await _prefs?.remove(_entriesKey);
     await _prefs?.remove(_stepsKey);
+    _flags = {};
+    await _prefs?.remove(_flagsKey);
     notifyListeners();
+  }
+
+  /// Plausible sample values for one entry, from the field's kind, with the
+  /// keys the signature screens read filled in so the example looks like a
+  /// real day rather than a row of zeros.
+  Object? _sampleValue(LogField field, int index) {
+    const byKey = <String, List<Object>>{
+      'taken': [3, 2, 3],
+      'missed': [0, 1, 0],
+      'systolic': [134, 128, 131],
+      'diastolic': [85, 82, 80],
+      'pain_before': [5, 4, 4],
+      'pain_after': [3, 3, 2],
+      'mood': [7, 6, 8],
+      'flushes': [4, 6, 3],
+      'cigarettes': [0, 0, 0],
+      'saved': [12, 13, 14],
+      'loudness': [6, 5, 5],
+      'distress': [4, 4, 3],
+      'zones': ['Left toes, Right heel', 'Left sole', 'Right between toes'],
+      'swelling': [2, 1, 1],
+    };
+    final fixed = byKey[field.key];
+    if (fixed != null) return fixed[index % fixed.length];
+    switch (field.kind) {
+      case FieldKind.scale:
+        return [4, 3, 5][index % 3];
+      case FieldKind.number:
+        return [3, 2, 4][index % 3];
+      case FieldKind.text:
+        return 'Example';
+      case FieldKind.choice:
+        return field.choices.isEmpty ? 'example' : field.choices.first.value;
+    }
+  }
+
+  List<LogEntry> exampleEntries() {
+    final now = DateTime.now();
+    return List<LogEntry>.generate(3, (index) {
+      final date = DateTime(now.year, now.month, now.day)
+          .subtract(Duration(days: index));
+      return LogEntry(
+        date: date,
+        values: {
+          for (final field in spec.logFields) field.key: _sampleValue(field, index),
+        },
+        note: '',
+      );
+    });
   }
 
   Future<void> _persistEntries() async {

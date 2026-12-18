@@ -14,7 +14,7 @@ class SignatureSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final lang = state.lang;
     final today = DateTime.now();
-    final todays = state.entries
+    final todays = state.displayEntries
         .where((entry) =>
             entry.date.year == today.year &&
             entry.date.month == today.month &&

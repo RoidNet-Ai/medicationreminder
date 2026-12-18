@@ -21,6 +21,13 @@ class AboutPage extends StatelessWidget {
           Card(
             child: Padding(
               padding: const EdgeInsets.all(18),
+              child: Text(spec.intro(lang), style: const TextStyle(height: 1.5)),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(18),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

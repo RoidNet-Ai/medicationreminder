@@ -21,7 +21,7 @@ class HomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final lang = state.lang;
-    final done = state.doneSteps.length;
+    final done = state.displayDoneSteps;
     final total = spec.stepCount;
     return Scaffold(
       appBar: AppBar(
@@ -39,20 +39,48 @@ class HomePage extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(18),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(spec.tagline(lang),
-                      style: Theme.of(context).textTheme.titleLarge),
-                  const SizedBox(height: 8),
-                  Text(spec.intro(lang), style: const TextStyle(height: 1.5)),
-                ],
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
+            child: Text(spec.tagline(lang),
+                style: Theme.of(context).textTheme.titleMedium),
+          ),
+          if (spec.hasSignature) ...[
+            SectionLabel(spec.signatureTitleAr.isNotEmpty && lang == 'ar'
+                ? spec.signatureTitleAr
+                : spec.signatureTitleEn),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: SignatureSection(state: state),
               ),
             ),
-          ),
+          ],
+          if (state.showExample) ...[
+            const SizedBox(height: 8),
+            Card(
+              color: Theme.of(context).colorScheme.surfaceContainerHighest,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 8, 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(t('example_title', lang),
+                        style: const TextStyle(fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 4),
+                    Text(t('example_body', lang),
+                        style: Theme.of(context).textTheme.bodySmall),
+                    Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: TextButton(
+                        onPressed: state.dismissExample,
+                        child: Text(t('example_clear', lang)),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
           if (spec.redFlags.isNotEmpty) ...[
             const SizedBox(height: 12),
             Card(
@@ -101,17 +129,6 @@ class HomePage extends StatelessWidget {
                     ),
                   ],
                 ),
-              ),
-            ),
-          ],
-          if (spec.hasSignature) ...[
-            SectionLabel(spec.signatureTitleAr.isNotEmpty && lang == 'ar'
-                ? spec.signatureTitleAr
-                : spec.signatureTitleEn),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: SignatureSection(state: state),
               ),
             ),
           ],
