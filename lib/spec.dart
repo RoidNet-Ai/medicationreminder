@@ -113,6 +113,9 @@ class AppSpec {
     this.logFields = const [],
     this.redFlags = const [],
     this.reportTitleEn = 'Summary',
+    this.hasSignature = false,
+    this.signatureTitleEn = '',
+    this.signatureTitleAr = '',
     this.reportTitleAr = 'الملخص',
   });
 
@@ -132,6 +135,9 @@ class AppSpec {
   final List<Source> sources;
   final String disclaimerEn;
   final String disclaimerAr;
+  final bool hasSignature;
+  final String signatureTitleEn;
+  final String signatureTitleAr;
   final String reportTitleEn;
   final String reportTitleAr;
 

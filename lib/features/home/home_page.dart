@@ -11,6 +11,7 @@ import '../log/log_page.dart';
 import '../program/program_page.dart';
 import '../report/report_page.dart';
 import '../settings/settings_page.dart';
+import '../signature/signature_section.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key, required this.state});
@@ -100,6 +101,17 @@ class HomePage extends StatelessWidget {
                     ),
                   ],
                 ),
+              ),
+            ),
+          ],
+          if (spec.hasSignature) ...[
+            SectionLabel(spec.signatureTitleAr.isNotEmpty && lang == 'ar'
+                ? spec.signatureTitleAr
+                : spec.signatureTitleEn),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: SignatureSection(state: state),
               ),
             ),
           ],

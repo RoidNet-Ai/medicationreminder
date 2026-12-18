@@ -12,6 +12,9 @@ const AppSpec spec = AppSpec(
   seedColor: Color(0xFF1B6B5A),
   introEn: 'Set each medicine once, see what is due today, and keep a dose log you can hand to a doctor or pharmacist. Everything stays on this phone.',
   introAr: 'أضف كل دواء مرة واحدة، واعرف ما هو مستحق اليوم، واحفظ سجلاً بالجرعات تعرضه على الطبيب أو الصيدلي. كل شيء يبقى على هذا الهاتف.',
+  hasSignature: true,
+  signatureTitleEn: 'Today\'s dose timeline',
+  signatureTitleAr: 'الخط الزمني لجرعات اليوم',
   reportTitleEn: 'Dose summary',
   reportTitleAr: 'ملخص الجرعات',
   sections: [
