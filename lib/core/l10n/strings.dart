@@ -57,6 +57,7 @@ const Map<String, Map<String, String>> uiStrings = {
   'week_of': {'en': 'Week of', 'ar': 'أسبوع'},
   'streak': {'en': 'Days recorded', 'ar': 'أيام مسجلة'},
   'contact': {'en': 'Contact the developer', 'ar': 'تواصل مع المطور'},
+  'understood': {'en': 'I understand', 'ar': 'فهمت'},
   'average': {'en': 'average', 'ar': 'المتوسط'},
 
 };

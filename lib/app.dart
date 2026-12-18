@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'core/l10n/strings.dart';
 import 'core/state/app_state.dart';
 import 'data/app_spec.dart';
 import 'core/theme/app_theme.dart';
@@ -33,9 +34,49 @@ class AppRoot extends StatelessWidget {
               child: child ?? const SizedBox.shrink(),
             );
           },
-          home: HomePage(state: state),
+          home: _FirstRunGate(state: state),
         );
       },
     );
   }
+}
+
+class _FirstRunGate extends StatefulWidget {
+  const _FirstRunGate({required this.state});
+  final AppState state;
+
+  @override
+  State<_FirstRunGate> createState() => _FirstRunGateState();
+}
+
+class _FirstRunGateState extends State<_FirstRunGate> {
+  @override
+  void initState() {
+    super.initState();
+    if (!widget.state.onboarded) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _show());
+    }
+  }
+
+  Future<void> _show() async {
+    final lang = widget.state.lang;
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => AlertDialog(
+        title: Text(t('disclaimer', lang)),
+        content: SingleChildScrollView(child: Text(spec.disclaimer(lang))),
+        actions: [
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text(t('understood', lang)),
+          ),
+        ],
+      ),
+    );
+    await widget.state.completeOnboarding();
+  }
+
+  @override
+  Widget build(BuildContext context) => HomePage(state: widget.state);
 }

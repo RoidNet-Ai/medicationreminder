@@ -4,7 +4,7 @@ Medication reminder and dose log: schedules, missed-dose rules, side-effect note
 
 - Package: `com.roidnet.medicationreminder`
 - Name: Med Reminder & Pill Log / تذكير الدواء وسجل الجرعات
-- Content: 34 guide entries in English and Arabic, 6 sections, 0 programme weeks, 4 log fields.
+- Content: 60 guide entries in English and Arabic, 9 sections, 0 programme weeks, 4 log fields.
 - Languages: English and Arabic, full RTL, Latin digits.
 - Storage: on device only (shared_preferences). No account, no network calls, no analytics, no ads.
 

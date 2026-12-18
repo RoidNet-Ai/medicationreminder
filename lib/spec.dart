@@ -46,8 +46,8 @@ class Section {
   String subtitle(String lang) => lang == 'ar' ? subtitleAr : subtitleEn;
 }
 
-class Step {
-  const Step(this.titleEn, this.titleAr);
+class PlanStep {
+  const PlanStep(this.titleEn, this.titleAr);
   final String titleEn;
   final String titleAr;
   String title(String lang) => lang == 'ar' ? titleAr : titleEn;
@@ -61,7 +61,7 @@ class Week {
   });
   final String titleEn;
   final String titleAr;
-  final List<Step> steps;
+  final List<PlanStep> steps;
   String title(String lang) => lang == 'ar' ? titleAr : titleEn;
 }
 
