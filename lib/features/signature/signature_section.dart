@@ -16,10 +16,12 @@ class SignatureSection extends StatelessWidget {
     final today = DateTime.now();
     final todays = (state.showExample
             ? [
-                for (final hour in [8, 13, 20])
+                for (final offset in const [-6, -1, 5])
                   LogEntry(
-                    date: DateTime(today.year, today.month, today.day, hour),
-                    values: const {'taken': 1, 'missed': 0},
+                    date: today.add(Duration(hours: offset)),
+                    values: offset < 0
+                        ? const {'taken': 1, 'missed': 0}
+                        : const {'taken': 0, 'missed': 0, 'pending': true},
                   ),
               ]
             : state.displayEntries)
@@ -32,7 +34,7 @@ class SignatureSection extends StatelessWidget {
         0, (sum, entry) => sum + ((entry.values['taken'] as num?)?.toInt() ?? 0));
     final missed = todays.fold<int>(
         0, (sum, entry) => sum + ((entry.values['missed'] as num?)?.toInt() ?? 0));
-    final total = taken + missed;
+    final total = state.showExample ? todays.length : taken + missed;
     final scheme = Theme.of(context).colorScheme;
 
     return Column(
@@ -113,8 +115,10 @@ class SignatureSection extends StatelessWidget {
                           style: const TextStyle(fontWeight: FontWeight.w700),
                         ),
                         Text(
-                          '${lang == 'ar' ? 'أخذت' : 'taken'} ${lat((entry.values['taken'] as num?)?.toInt() ?? 0)} · '
-                          '${lang == 'ar' ? 'فائتة' : 'missed'} ${lat((entry.values['missed'] as num?)?.toInt() ?? 0)}',
+                          entry.values['pending'] == true
+                          ? (lang == 'ar' ? 'لم يحن بعد' : 'not due yet')
+                          : '${lang == 'ar' ? 'أخذت' : 'taken'} ${lat((entry.values['taken'] as num?)?.toInt() ?? 0)} · '
+                              '${lang == 'ar' ? 'فائتة' : 'missed'} ${lat((entry.values['missed'] as num?)?.toInt() ?? 0)}',
                           style: Theme.of(context).textTheme.bodySmall,
                         ),
                       ],
