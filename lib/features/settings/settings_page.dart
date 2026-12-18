@@ -1,0 +1,86 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/l10n/strings.dart';
+import '../../core/state/app_state.dart';
+import '../../data/app_spec.dart';
+import '../about/about_page.dart';
+
+class SettingsPage extends StatelessWidget {
+  const SettingsPage({super.key, required this.state});
+  final AppState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final lang = state.lang;
+    return Scaffold(
+      appBar: AppBar(title: Text(t('settings', lang))),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+        children: [
+          Card(
+            child: Column(
+              children: [
+                ListTile(
+                  title: Text(t('app_language', lang)),
+                  subtitle: Text(lang == 'ar' ? t('arabic', lang) : t('english', lang)),
+                  trailing: SegmentedButton<String>(
+                    segments: [
+                      ButtonSegment(value: 'en', label: Text(t('english', lang))),
+                      ButtonSegment(value: 'ar', label: Text(t('arabic', lang))),
+                    ],
+                    selected: {lang},
+                    onSelectionChanged: (values) => state.setLocale(values.first),
+                  ),
+                ),
+                ListTile(
+                  title: Text(t('about', lang)),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => AboutPage(state: state)),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          Card(
+            child: ListTile(
+              title: Text(t('reset', lang)),
+              subtitle: Text(spec.name(lang)),
+              trailing: TextButton(
+                onPressed: () async {
+                  final confirmed = await showDialog<bool>(
+                    context: context,
+                    builder: (context) => AlertDialog(
+                      content: Text(t('reset_confirm', lang)),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.of(context).pop(false),
+                          child: Text(t('cancel', lang)),
+                        ),
+                        FilledButton(
+                          onPressed: () => Navigator.of(context).pop(true),
+                          child: Text(t('delete', lang)),
+                        ),
+                      ],
+                    ),
+                  );
+                  if (confirmed != true) return;
+                  await state.resetAll();
+                  if (!context.mounted) return;
+                  ScaffoldMessenger.of(context)
+                      .showSnackBar(SnackBar(content: Text(t('reset_done', lang))));
+                },
+                child: Text(t('delete', lang)),
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Text(t('offline_note', lang),
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodySmall),
+        ],
+      ),
+    );
+  }
+}

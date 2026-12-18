@@ -1,0 +1,146 @@
+import 'package:material_ui/material_ui.dart';
+
+enum FieldKind { scale, number, text, choice }
+
+class Source {
+  const Source(this.label, this.url);
+  final String label;
+  final String url;
+}
+
+class Item {
+  const Item({
+    required this.titleEn,
+    required this.titleAr,
+    required this.bodyEn,
+    required this.bodyAr,
+    this.source,
+  });
+  final String titleEn;
+  final String titleAr;
+  final String bodyEn;
+  final String bodyAr;
+  final Source? source;
+
+  String title(String lang) => lang == 'ar' ? titleAr : titleEn;
+  String body(String lang) => lang == 'ar' ? bodyAr : bodyEn;
+}
+
+class Section {
+  const Section({
+    required this.id,
+    required this.titleEn,
+    required this.titleAr,
+    required this.items,
+    this.subtitleEn = '',
+    this.subtitleAr = '',
+  });
+  final String id;
+  final String titleEn;
+  final String titleAr;
+  final String subtitleEn;
+  final String subtitleAr;
+  final List<Item> items;
+
+  String title(String lang) => lang == 'ar' ? titleAr : titleEn;
+  String subtitle(String lang) => lang == 'ar' ? subtitleAr : subtitleEn;
+}
+
+class Step {
+  const Step(this.titleEn, this.titleAr);
+  final String titleEn;
+  final String titleAr;
+  String title(String lang) => lang == 'ar' ? titleAr : titleEn;
+}
+
+class Week {
+  const Week({
+    required this.titleEn,
+    required this.titleAr,
+    required this.steps,
+  });
+  final String titleEn;
+  final String titleAr;
+  final List<Step> steps;
+  String title(String lang) => lang == 'ar' ? titleAr : titleEn;
+}
+
+class Choice {
+  const Choice(this.value, this.labelEn, this.labelAr);
+  final String value;
+  final String labelEn;
+  final String labelAr;
+  String label(String lang) => lang == 'ar' ? labelAr : labelEn;
+}
+
+class LogField {
+  const LogField({
+    required this.key,
+    required this.labelEn,
+    required this.labelAr,
+    this.kind = FieldKind.scale,
+    this.choices = const [],
+    this.min = 1,
+    this.max = 10,
+  });
+  final String key;
+  final String labelEn;
+  final String labelAr;
+  final FieldKind kind;
+  final List<Choice> choices;
+  final int min;
+  final int max;
+
+  String label(String lang) => lang == 'ar' ? labelAr : labelEn;
+}
+
+class AppSpec {
+  const AppSpec({
+    required this.id,
+    required this.packageId,
+    required this.nameEn,
+    required this.nameAr,
+    required this.taglineEn,
+    required this.taglineAr,
+    required this.seedColor,
+    required this.introEn,
+    required this.introAr,
+    required this.sections,
+    required this.sources,
+    required this.disclaimerEn,
+    required this.disclaimerAr,
+    this.weeks = const [],
+    this.logFields = const [],
+    this.redFlags = const [],
+    this.reportTitleEn = 'Summary',
+    this.reportTitleAr = 'الملخص',
+  });
+
+  final String id;
+  final String packageId;
+  final String nameEn;
+  final String nameAr;
+  final String taglineEn;
+  final String taglineAr;
+  final Color seedColor;
+  final String introEn;
+  final String introAr;
+  final List<Section> sections;
+  final List<Week> weeks;
+  final List<LogField> logFields;
+  final List<Item> redFlags;
+  final List<Source> sources;
+  final String disclaimerEn;
+  final String disclaimerAr;
+  final String reportTitleEn;
+  final String reportTitleAr;
+
+  String name(String lang) => lang == 'ar' ? nameAr : nameEn;
+  String tagline(String lang) => lang == 'ar' ? taglineAr : taglineEn;
+  String intro(String lang) => lang == 'ar' ? introAr : introEn;
+  String disclaimer(String lang) => lang == 'ar' ? disclaimerAr : disclaimerEn;
+  String reportTitle(String lang) => lang == 'ar' ? reportTitleAr : reportTitleEn;
+
+  int get stepCount => weeks.fold(0, (sum, week) => sum + week.steps.length);
+  int get itemCount => sections.fold(0, (sum, section) => sum + section.items.length);
+}
