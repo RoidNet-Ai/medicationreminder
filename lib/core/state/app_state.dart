@@ -178,7 +178,7 @@ class AppState extends ChangeNotifier {
   List<LogEntry> exampleEntries() {
     final now = DateTime.now();
     return List<LogEntry>.generate(3, (index) {
-      final date = DateTime(now.year, now.month, now.day)
+      final date = DateTime(now.year, now.month, now.day, 8 + index * 4)
           .subtract(Duration(days: index));
       return LogEntry(
         date: date,

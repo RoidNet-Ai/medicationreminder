@@ -14,7 +14,15 @@ class SignatureSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final lang = state.lang;
     final today = DateTime.now();
-    final todays = state.displayEntries
+    final todays = (state.showExample
+            ? [
+                for (final hour in [8, 13, 20])
+                  LogEntry(
+                    date: DateTime(today.year, today.month, today.day, hour),
+                    values: const {'taken': 1, 'missed': 0},
+                  ),
+              ]
+            : state.displayEntries)
         .where((entry) =>
             entry.date.year == today.year &&
             entry.date.month == today.month &&
