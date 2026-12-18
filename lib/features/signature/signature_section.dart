@@ -16,10 +16,10 @@ class SignatureSection extends StatelessWidget {
     final today = DateTime.now();
     final todays = (state.showExample
             ? [
-                for (final offset in const [-6, -1, 5])
+                for (final hour in const [8, 13, 20])
                   LogEntry(
-                    date: today.add(Duration(hours: offset)),
-                    values: offset < 0
+                    date: DateTime(today.year, today.month, today.day, hour),
+                    values: hour <= today.hour
                         ? const {'taken': 1, 'missed': 0}
                         : const {'taken': 0, 'missed': 0, 'pending': true},
                   ),
