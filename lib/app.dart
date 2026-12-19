@@ -13,7 +13,6 @@ class AppRoot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    feminineVoice = spec.feminine;
     return AnimatedBuilder(
       animation: state,
       builder: (context, _) {

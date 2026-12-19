@@ -1,4 +1,6 @@
 
+import '../../data/app_spec.dart';
+
 /// UI chrome strings. Content lives in data/content.dart; this file only holds
 /// the labels the screens share. Every key must exist in both languages, and
 /// the content test enforces that.
@@ -116,14 +118,12 @@ const Map<String, Map<String, String>> uiStrings = {
   },
 };
 
-/// True when this app speaks to a woman (postpartum, menopause). Set once from
-/// the spec at startup, so a button and the prose beside it use one voice. An
-/// app that says ابدئي in a paragraph and ابدأ on the button reads as two
-/// authors.
-bool feminineVoice = false;
-
+/// The voice of the app comes from the spec, not from a startup call, so a
+/// screen rendered in isolation (a capture, a test) cannot fall back to the
+/// masculine chrome. An app that says ابدئي in a paragraph and ابدأ on the
+/// button reads as two authors.
 String t(String key, String lang) {
-  if (lang == 'ar' && feminineVoice) {
+  if (lang == 'ar' && spec.feminine) {
     final gendered = uiStrings['${key}_f'];
     if (gendered != null) return gendered['ar'] ?? key;
   }
