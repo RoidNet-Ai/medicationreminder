@@ -22,7 +22,7 @@ const Map<String, Map<String, String>> uiStrings = {
   'example_title': {'en': 'This is an example', 'ar': 'هذا مثال'},
   'example_body': {
     'en': 'The screen is showing sample entries so you can see how it works. They are not your records and nothing was saved.',
-    'ar': 'الشاشة تعرض مدخلات تجريبية لترى كيف تعمل. ليست سجلاتك ولم يُحفظ منها شيء.',
+    'ar': 'الشاشة تعرض تسجيلات تجريبية لترى كيف تعمل. ليست سجلاتك ولم يُحفظ منها شيء.',
   },
   'example_clear': {'en': 'Clear the example', 'ar': 'امسح المثال'},
   'week_n': {'en': 'Week', 'ar': 'الأسبوع'},

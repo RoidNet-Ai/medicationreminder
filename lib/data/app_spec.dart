@@ -95,7 +95,7 @@ const AppSpec spec = AppSpec(
           titleEn: 'Never double up to catch a missed dose',
           titleAr: 'لا تضاعف الجرعة لتعويض جرعة فائتة',
           bodyEn: 'Taking two doses at once to make up for one missed dose can push a blood pressure or blood thinning medicine into a dangerous range. Skip and continue on schedule unless your prescriber said otherwise.',
-          bodyAr: 'أخذ جرعتين معاً لتعويض جرعة واحدة قد يدفع دواء الضغط أو مميّع الدم إلى نطاق خطير. تجاوز الجرعة وتابع الجدول إلا إذا نصح طبيبك بغير ذلك.',
+          bodyAr: 'أخذ جرعتين معاً لتعويض جرعة واحدة قد يدفع دواء الضغط أو مميّع الدم إلى نطاق خطير. تخطَّ الجرعة وتابع الجدول إلا إذا نصح طبيبك بغير ذلك.',
           source: Source('NHS: missed or extra doses', 'https://www.nhs.uk/conditions/medicines-information/'),
         ),
         Item(
@@ -109,7 +109,7 @@ const AppSpec spec = AppSpec(
           titleEn: 'Write the rule down once',
           titleAr: 'اكتب القاعدة مرة واحدة',
           bodyEn: 'Store the answer for each medicine, for example skip if more than six hours late, so a late night does not turn into a guess.',
-          bodyAr: 'احفظ الجواب لكل دواء، مثل تجاوزها إذا تأخرت أكثر من ست ساعات، حتى لا يتحول تأخر المساء إلى تخمين.',
+          bodyAr: 'احفظ الجواب لكل دواء، مثل تخطيها إذا تأخرت أكثر من ست ساعات، حتى لا يتحول تأخر المساء إلى تخمين.',
           source: Source('NHS: medicines information', 'https://www.nhs.uk/conditions/medicines-information/'),
         ),
         Item(
@@ -378,7 +378,7 @@ const AppSpec spec = AppSpec(
           titleEn: 'Inhalers: rinse after the preventer',
           titleAr: 'البخاخات: اشطف بعد الوقائي',
           bodyEn: 'The steroid preventer stays in the mouth and throat and can cause thrush and hoarseness. Rinsing and spitting is not optional; the reliever is the one you carry.',
-          bodyAr: 'البخاخ الوقائي الستيرويدي يبقى في الفم والحلق وقد يسبب فطريات وبحة. الشطف والبصق ليس اختيارياً، والمسعف هو الذي تحمله.',
+          bodyAr: 'البخاخ الوقائي الستيرويدي يبقى في الفم والحلق وقد يسبب فطريات وبحة. الشطف والبصق ليس اختيارياً، وبخاخ الإنقاذ هو الذي تحمله.',
           source: Source('NICE NG80: asthma', 'https://www.nice.org.uk/guidance/ng80'),
         ),
         Item(
@@ -522,7 +522,7 @@ const AppSpec spec = AppSpec(
           titleEn: 'Can the regimen be simpler?',
           titleAr: 'هل يمكن تبسيط النظام؟',
           bodyEn: 'Once daily instead of twice, or a combination tablet, improves adherence measurably. Ask the prescriber, not just the pharmacy.',
-          bodyAr: 'مرة يومياً بدل مرتين أو حبة مركبة تحسن الالتزام بشكل مقاس. اسأل الطبيب لا الصيدلي فقط.',
+          bodyAr: 'مرة يومياً بدل مرتين أو حبة مركبة تحسن الالتزام بشكل ملموس. اسأل الطبيب لا الصيدلي فقط.',
           source: Source('WHO: adherence', 'https://www.who.int/chp/knowledge/publications/adherence_report/en/', labelAr: 'منظمة الصحة العالمية: الالتزام بالعلاج'),
         ),
         Item(
@@ -571,7 +571,7 @@ const AppSpec spec = AppSpec(
         ),
         Item(
           titleEn: 'Pack for the whole trip plus a few days',
-          titleAr: 'خذ ما يكفي الرحلة كلها وزيادة أيام',
+          titleAr: 'خذ ما يكفي الرحلة كلها وبضعة أيام زيادة',
           bodyEn: 'A dose you cannot take because the supply ran out is the same as a missed dose. Count the days, count the tablets, and add a margin for a delayed flight.',
           bodyAr: 'جرعة لا تستطيع أخذها لأن الدواء نفد هي جرعة فائتة. عُدّ الأيام وعُدّ الحبوب وأضف هامشاً لتأخر رحلة.',
           source: Source('WHO: adherence to long-term therapies', 'https://www.who.int/chp/knowledge/publications/adherence_report/en/', labelAr: 'منظمة الصحة العالمية: الالتزام بالعلاجات طويلة الأمد'),
