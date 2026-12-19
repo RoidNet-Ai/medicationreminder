@@ -2,6 +2,17 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../spec.dart';
 
+/// What to call a source on screen. In Arabic an English source title would be
+/// a sentence in another language in the middle of the page, so the Arabic
+/// screens name the body in Arabic when it has a name there, and otherwise say
+/// what it is and show the domain: the link stays checkable either way.
+String sourceLabel(Source source, String lang) {
+  if (lang != 'ar') return source.label;
+  if (source.labelAr.isNotEmpty) return source.labelAr;
+  final host = Uri.tryParse(source.url)?.host ?? '';
+  return host.isEmpty ? 'مصدر رسمي' : 'مصدر رسمي · $host';
+}
+
 class SectionLabel extends StatelessWidget {
   const SectionLabel(this.text, {super.key});
   final String text;
@@ -74,6 +85,49 @@ class ProgressLine extends StatelessWidget {
   }
 }
 
+/// The colour key for the day bars: taken, skipped, and the part with no
+/// record. Without it the grey stretch on a bar is a colour the person has to
+/// guess at, which is the same fault as an unlabelled number.
+class DayLegend extends StatelessWidget {
+  const DayLegend({super.key, required this.arabic});
+
+  final bool arabic;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final style = Theme.of(context).textTheme.bodySmall;
+    Widget chip(Color colour, String label) => Padding(
+          padding: const EdgeInsets.only(right: 14, top: 6),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 10,
+                height: 10,
+                decoration: BoxDecoration(
+                  color: colour,
+                  borderRadius: BorderRadius.circular(3),
+                ),
+              ),
+              const SizedBox(width: 5),
+              Text(label, style: style),
+            ],
+          ),
+        );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(6, 0, 6, 0),
+      child: Wrap(
+        children: [
+          chip(scheme.primary, arabic ? 'مأخوذة' : 'taken'),
+          chip(scheme.error, arabic ? 'متجاوزة' : 'skipped'),
+          chip(scheme.surfaceContainerHighest, arabic ? 'بلا سجل' : 'no record'),
+        ],
+      ),
+    );
+  }
+}
+
 class ItemCard extends StatefulWidget {
   const ItemCard({super.key, required this.item, required this.lang, this.index});
   final Item item;
@@ -120,7 +174,7 @@ class _ItemCardState extends State<ItemCard> {
                 if (item.source != null) ...[
                   const SizedBox(height: 10),
                   Text(
-                    '${item.source!.label}: ${item.source!.url}',
+                    sourceLabel(item.source!, widget.lang),
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ],

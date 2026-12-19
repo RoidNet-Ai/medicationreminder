@@ -105,7 +105,7 @@ class _LogPageState extends State<LogPage> {
               padding: const EdgeInsets.only(bottom: 8),
               child: Card(
                 child: ListTile(
-                  title: Text(latDate(entries[i].date)),
+                  title: Text(readableDate(entries[i].date, lang)),
                   subtitle: Text(_describe(entries[i], lang)),
                   trailing: TextButton(
                     onPressed: () => widget.state.removeEntry(i),
@@ -195,6 +195,10 @@ class _FieldInput extends StatelessWidget {
             ? value
             : (field.choices.isEmpty ? null : field.choices.first.value);
         return DropdownButtonFormField<String>(
+          // Without this the dropdown's own row cannot shrink: at 320 dp with
+          // the system text at 1.3 the label plus the arrow overflowed the
+          // field and drew the overflow stripes over the form.
+          isExpanded: true,
           initialValue: current as String?,
           decoration: InputDecoration(labelText: field.label(lang)),
           items: [

@@ -47,7 +47,7 @@ class _ClinicSheetPageState extends State<ClinicSheetPage> {
       spec.name(lang),
       spec.sheetIntro(lang),
       '',
-      '${t('sheet_prepared', lang)}: ${latDate(DateTime.now())}',
+      '${t('sheet_prepared', lang)}: ${readableDate(DateTime.now(), lang)}',
       '${t('entries', lang)}: ${lat(entries.length)}',
     ];
     if (spec.stepCount > 0) {
@@ -70,7 +70,7 @@ class _ClinicSheetPageState extends State<ClinicSheetPage> {
         ..add('')
         ..add(t('sheet_record', lang));
       for (final entry in entries) {
-        final parts = <String>[latDate(entry.date)];
+        final parts = <String>[readableDate(entry.date, lang)];
         for (final field in spec.logFields) {
           final value = entry.values[field.key];
           if (value == null || '$value'.trim().isEmpty) continue;
