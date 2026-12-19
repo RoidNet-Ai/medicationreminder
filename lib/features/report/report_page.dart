@@ -50,34 +50,14 @@ class ReportPage extends StatelessWidget {
   }
 
   List<String> _buildLines(List<LogEntry> entries, String lang) {
-    final ar = lang == 'ar';
     final lines = <String>[];
     lines.add('${spec.name(lang)} - ${spec.reportTitle(lang)}');
     lines.add('${t('entries', lang)}: ${lat(entries.length)}');
     if (entries.isNotEmpty) {
       lines.add('${t('history', lang)}: ${latDate(entries.first.date)} - ${latDate(entries.last.date)}');
     }
-    // A dose logged from the timeline is one dose, and its own record. Those
-    // entries are counted as doses; the daily form is averaged separately, so
-    // one tap on the rail cannot drag the "doses taken today" average down.
-    final doseEntries = entries
-        .where((entry) => (entry.values['dose'] as String?) != null)
-        .toList();
-    final dailyEntries = entries
-        .where((entry) => (entry.values['dose'] as String?) == null)
-        .toList();
-    if (doseEntries.isNotEmpty) {
-      final taken = doseEntries
-          .where((entry) => ((entry.values['taken'] as num?)?.toInt() ?? 0) > 0)
-          .length;
-      final missed = doseEntries.length - taken;
-      final pct = (taken * 100 / doseEntries.length).round();
-      lines.add(ar
-          ? 'الجرعات المسجّلة على الخط الزمني: ${lat(taken)} متناولة، ${lat(missed)} فائتة (${lat(pct)}%)'
-          : 'Doses logged on the timeline: ${lat(taken)} taken, ${lat(missed)} missed (${lat(pct)}%)');
-    }
     for (final field in spec.logFields) {
-      final numbers = dailyEntries
+      final numbers = entries
           .map((entry) => entry.values[field.key])
           .whereType<num>()
           .map((value) => value.toDouble())
