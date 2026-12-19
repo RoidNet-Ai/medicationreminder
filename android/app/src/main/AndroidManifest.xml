@@ -2,6 +2,15 @@
     <!-- Ads and purchases need a connection: the app requests a banner
          and reads the store. Nothing the person logs leaves the device. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- A dose reminder is a notification the phone itself fires, at the
+         minute it was set for, with the app closed and after a reboot.
+         Nothing is sent anywhere: there is no server and no caregiver
+         alert, and the app says so on the medicines screen. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
+    <uses-permission android:name="android.permission.VIBRATE"/>
+    <uses-permission android:name="android.permission.WAKE_LOCK"/>
     <application
         android:label="Med Reminder & Pill Log"
         android:name="${applicationName}"
@@ -38,6 +47,19 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+        <!-- The alarm the system holds, and the receiver that puts the
+             schedule back after a reboot or an app update. -->
+        <receiver android:exported="false"
+            android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
+        <receiver android:exported="false"
+            android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+                <action android:name="android.intent.action.QUICKBOOT_POWERON"/>
+                <action android:name="com.htc.intent.action.QUICKBOOT_POWERON"/>
+            </intent-filter>
+        </receiver>
     </application>
     <!-- Required to query activities that can process text, see:
          https://developer.android.com/training/package-visibility and

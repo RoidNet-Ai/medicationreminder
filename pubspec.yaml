@@ -14,6 +14,9 @@ dependencies:
   url_launcher: ^6.3.3
   google_mobile_ads: ^9.2.0
   purchases_flutter: ^12.0.0
+  flutter_timezone: ^5.1.1
+  timezone: ^0.11.2
+  flutter_local_notifications: ^23.2.0
 
 dev_dependencies:
   flutter_test:
