@@ -268,7 +268,7 @@ class _ReportPageState extends State<ReportPage> {
                             if (missing.length > 8)
                               Text(
                                 ar
-                                    ? 'و${lat(missing.length - 8)} غيرها'
+                                    ? 'و${lat(missing.length - 8)} أخرى'
                                     : 'and ${lat(missing.length - 8)} more',
                                 style: Theme.of(context).textTheme.bodySmall,
                               ),

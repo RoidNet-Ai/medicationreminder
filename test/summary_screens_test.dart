@@ -57,7 +57,7 @@ Map<String, Object?> _entry(DateTime day, String medicine, int taken, int missed
 /// Two doses of Metformin a day, one of Atorvastatin at 22:00, and a person who
 /// logged the way the pre-update form allowed: one entry a day, a count, at
 /// 09:00 - which for Atorvastatin is nowhere near its dose.
-Future<AppState> _boot({String lang = 'en'}) async {
+Future<AppState> _boot({String lang = 'en', bool missedOnce = false}) async {
   final now = DateTime.now();
   final today = DateTime(now.year, now.month, now.day);
   SharedPreferences.setMockInitialValues({
@@ -73,6 +73,7 @@ Future<AppState> _boot({String lang = 'en'}) async {
       _entry(today.subtract(const Duration(days: 1)), 'Metformin', 2, 0),
       _entry(today.subtract(const Duration(days: 2)), 'Metformin', 2, 0),
       _entry(today.subtract(const Duration(days: 1)), 'Atorvastatin', 1, 0),
+      if (missedOnce) _entry(today.subtract(const Duration(days: 3)), 'Metformin', 1, 1),
     ]),
   });
   final state = AppState();
@@ -134,6 +135,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('جرعة واحدة مسجّلة بدون وقت'), findsOneWidget);
     expect(find.textContaining('%'), findsNothing);
+  });
+
+  testWidgets('Arabic says one dose once, with no numeral in front of it',
+      (tester) async {
+    final state = await _boot(lang: 'ar', missedOnce: true);
+    await tester.pumpWidget(_host(ReportPage(state: state), lang: 'ar'));
+    await tester.pumpAndSettle();
+    await _scrollToEnd(tester);
+    // "جرعة واحدة" already says one dose; "1 جرعة واحدة" would say it twice.
+    expect(find.textContaining('جرعة واحدة'), findsOneWidget);
+    expect(find.textContaining('1 جرعة'), findsNothing);
+    // And the overflow line counts with the noun, not with a pronoun.
+    expect(find.textContaining('أخرى'), findsOneWidget);
+    expect(find.textContaining('غيرها'), findsNothing);
   });
 
   testWidgets('both day lists run oldest first', (tester) async {

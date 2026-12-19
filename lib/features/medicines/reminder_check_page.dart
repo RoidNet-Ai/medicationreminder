@@ -198,7 +198,7 @@ class _ReminderCheckPageState extends State<ReminderCheckPage> {
                       if (_alarms.length > 12)
                         Text(
                           _ar
-                              ? 'و${lat(_alarms.length - 12)} غيرها'
+                              ? 'و${lat(_alarms.length - 12)} أخرى'
                               : 'and ${lat(_alarms.length - 12)} more',
                           style: Theme.of(context).textTheme.bodySmall,
                         ),
