@@ -17,10 +17,12 @@ class AdConfig {
   static const bool nonPersonalized = true;
 
   /// Capture builds run with ads off: a screenshot may not carry an ad.
-  static const bool captureMode = bool.fromEnvironment('CAPTURE_MODE');
+  static const bool captureMode =
+      bool.fromEnvironment('CAPTURE_MODE') && !kReleaseMode;
 
-  static const String _androidBanner =
-      String.fromEnvironment('ADMOB_BANNER_ANDROID');
+  static const String _androidBanner = String.fromEnvironment(
+    'ADMOB_BANNER_ANDROID',
+  );
   static const String _iosBanner = String.fromEnvironment('ADMOB_BANNER_IOS');
 
   /// Google's public test publisher. Accepted nowhere: a store build that
