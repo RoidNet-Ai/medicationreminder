@@ -24,7 +24,7 @@ class AppRoot extends StatelessWidget {
           locale: locale,
           supportedLocales: const [Locale('en'), Locale('ar')],
           localizationsDelegates: const [
-            DefaultMaterialLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
             DefaultWidgetsLocalizations.delegate,
           ],
           builder: (context, child) {

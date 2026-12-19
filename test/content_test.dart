@@ -23,6 +23,24 @@ void main() {
     }
   });
 
+  test('the food library is real when present', () {
+    if (spec.foods.isEmpty) return;
+    expect(spec.foods.length, greaterThanOrEqualTo(60));
+    const groups = {'fructans', 'gos', 'lactose', 'fructose', 'sorbitol', 'mannitol', 'free'};
+    for (final food in spec.foods) {
+      expect(groups.contains(food.group), isTrue,
+          reason: '${food.nameEn} has an unknown group ${food.group}');
+      expect(food.nameEn.trim(), isNotEmpty);
+      expect(food.nameAr.trim(), isNotEmpty);
+      expect(RegExp(r'[؀-ۿ]').hasMatch(food.nameAr), isTrue,
+          reason: '${food.nameEn} Arabic name is not Arabic');
+      expect(food.noteEn.trim().length, greaterThan(20),
+          reason: '${food.nameEn} has no usable portion note');
+      expect(food.noteAr.trim().length, greaterThan(15),
+          reason: '${food.nameEn} has no usable Arabic note');
+    }
+  });
+
   test('the programme is a real multi-week plan when present', () {
     if (spec.weeks.isEmpty) return;
     expect(spec.weeks.length, greaterThanOrEqualTo(8));

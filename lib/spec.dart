@@ -94,6 +94,27 @@ class LogField {
   String label(String lang) => lang == 'ar' ? labelAr : labelEn;
 }
 
+class FoodEntry {
+  const FoodEntry({
+    required this.nameEn,
+    required this.nameAr,
+    required this.group,
+    required this.noteEn,
+    required this.noteAr,
+  });
+
+  final String nameEn;
+  final String nameAr;
+
+  /// One of the FODMAP group ids the reintroduction board uses, or 'free'.
+  final String group;
+  final String noteEn;
+  final String noteAr;
+
+  String name(String lang) => lang == 'ar' ? nameAr : nameEn;
+  String note(String lang) => lang == 'ar' ? noteAr : noteEn;
+}
+
 class AppSpec {
   const AppSpec({
     required this.id,
@@ -117,6 +138,9 @@ class AppSpec {
     this.signatureTitleEn = '',
     this.signatureTitleAr = '',
     this.reportTitleAr = 'الملخص',
+    this.foods = const [],
+    this.foodTitleEn = '',
+    this.foodTitleAr = '',
   });
 
   final String id;
@@ -140,6 +164,11 @@ class AppSpec {
   final String signatureTitleAr;
   final String reportTitleEn;
   final String reportTitleAr;
+  final List<FoodEntry> foods;
+  final String foodTitleEn;
+  final String foodTitleAr;
+
+  String foodTitle(String lang) => lang == 'ar' ? foodTitleAr : foodTitleEn;
 
   String name(String lang) => lang == 'ar' ? nameAr : nameEn;
   String tagline(String lang) => lang == 'ar' ? taglineAr : taglineEn;

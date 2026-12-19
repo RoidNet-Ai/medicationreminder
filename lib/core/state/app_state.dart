@@ -88,6 +88,20 @@ class AppState extends ChangeNotifier {
 
   String? flag(String key) => _flags[key];
 
+  /// A date kept as an ISO day, used to work out which week of a programme the
+  /// person is in without asking them to count.
+  DateTime? dateFlag(String key) {
+    final raw = _flags[key];
+    if (raw == null || raw.isEmpty) return null;
+    return DateTime.tryParse(raw);
+  }
+
+  Future<void> setDateFlag(String key, DateTime date) async {
+    _flags[key] = DateTime(date.year, date.month, date.day).toIso8601String();
+    await _prefs?.setString(_flagsKey, jsonEncode(_flags));
+    notifyListeners();
+  }
+
   Future<void> setFlag(String key, String value) async {
     _flags[key] = value;
     await _prefs?.setString(_flagsKey, jsonEncode(_flags));
