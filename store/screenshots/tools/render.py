@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Build the Teacher Kit store set from the app's own captures.
+"""Build the Rent Ledger store set from the app's own captures.
 
     python3 render.py                # everything, into ./out
     python3 render.py --langs ar     # one language
@@ -10,7 +10,7 @@ Reads captures from the app's captures_dir (store/captures here) and fonts from 
 writes the frames into --out. The repo root is found from this file's path
 (store/screenshots/tools/render.py -> three levels up), or pass --repo.
 """
-import argparse, os, subprocess, sys
+import argparse, os, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -56,19 +56,48 @@ def capture_path(name, lang):
 
 
 def frame(shot_cfg, lang, out, profile="apple"):
-    capture, offset, cap_en, cap_ar = shot_cfg
+    capture, offset, cap_en, cap_ar = shot_cfg[:4]
+    bottom = shot_cfg[4] if len(shot_cfg) > 4 else None
     if isinstance(offset, (tuple, list)):
         offset = offset[0] if lang == "en" else offset[1]
+    # A cut can also be per store: the Play canvas is shorter than the App Store
+    # one, so the same screen stops at a different row before its edge. A dict
+    # keyed by profile gives each store its own band; anything else is shared.
+    if isinstance(bottom, dict):
+        bottom = bottom.get(profile)
+    if isinstance(bottom, (tuple, list)):
+        bottom = bottom[0] if lang == "en" else bottom[1]
     src = capture_path(capture, lang)
     if not os.path.exists(src):
         raise SystemExit("missing capture: " + src)
-    shift = "margin-top:-%dpx;" % offset if offset else ""
+    # offset is a row in the capture itself, cropped with PIL before the card is
+    # built. Cropping in css px with a negative margin put the cut at a position
+    # that depended on the card's scale, so the same number landed inside the
+    # app's heading in one language and in the gap above it in the other.
+    # `bottom` is the matching cut at the other end, for a screen whose lower
+    # half repeats rows already shown above: the card stops where the section
+    # that would duplicate them begins.
+    shift = ""
+    if offset or bottom:
+        from PIL import Image
+        cropped = os.path.join(tempfile.gettempdir(),
+                               "crop_%s_%s_%d_%s.png" % (capture, lang, offset or 0, bottom))
+        im = Image.open(src)
+        im.crop((0, offset or 0, im.width, bottom or im.height)).save(cropped)
+        src = cropped
+    # The card is exactly as tall as the screen it shows. Left to the canvas
+    # default it runs to the bottom edge, and a capture shorter than that leaves
+    # a strip of blank paper under the app's own tab bar.
+    from PIL import Image as _Image
+    _w, _h = _Image.open(src).size
+    _scale = canvas2.PROFILES[profile]["phone_scale"]
+    card_h = int(round(_h * 396.0 / _w * _scale))
     inner = ("<div style='%sline-height:0'><img src='file://%s' "
              "style='display:block;width:396px'></div>" % (shift, src))
     name = cfg.APP["name_en"] if lang == "en" else cfg.APP["name_ar"]
     caption = cap_en if lang == "en" else cap_ar
     html = canvas2.canvas_html(pal(), lang, name, caption, "", inner,
-                               motif=cfg.APP["motif"], profile=profile)
+                               motif=cfg.APP["motif"], profile=profile, phone_h=card_h)
     size = (1080, 1920) if profile == "play" else (1290, 2796)
     return shot(html, out, size)
 
@@ -145,7 +174,11 @@ def main():
                       profile="play")
                 made += 1
         if not args.skip_graphics and args.profile in ("apple", "play", "both"):
-            graphics(lang, os.path.join(args.out, "graphics"))
+            # search and feature belong beside the frames they ship with:
+            # app-store/<lang>/search.png and feature.png is where the committed
+            # set keeps them, and a second copy under graphics/ is two sources of
+            # truth for one asset.
+            graphics(lang, os.path.join(args.out, "app-store"))
             made += 2
     print("built %d files into %s (captures from %s)" % (made, args.out, cfg.APP["captures_commit"]))
 

@@ -46,6 +46,7 @@ ICONS = {
 MOTIFS = {
  "paw": "paw", "rings": "rings", "rows": "grid", "chart": "chart",
  "registergrid": "grid", "envelope": "wallet", "checklist": "list",
+ "ledger": "grid", "repeat": "rings",
 }
 
 

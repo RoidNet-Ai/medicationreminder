@@ -1,12 +1,16 @@
 # -*- coding: utf-8 -*-
-"""The Med Reminder store set, frame by frame.
+"""The Med Reminder & Pill Log store set, frame by frame.
 
 Every frame is a real capture from store/captures, written by the app's own
-widget tests (test/store_shots_test.dart). Nothing here draws an app screen.
+widget tests (test/store_shots_test.dart) at the head named in captures_commit.
+Nothing here draws an app screen: a missing capture stops the build.
 
-Only two frames ship for now: this app's other screens do not earn a frame yet
-(the Program tab renders empty because spec.weeks is empty, and the Dose summary
-prints the raw field list). Frames are added here as those screens improve.
+`offset` moves the capture up inside the card, in rows of the capture itself,
+and the fifth value cuts the bottom off the same way, per store and per
+language. Every number here was measured on this app's captures by finding the
+blank bands between blocks: the top cut lands just under the page header (the
+brand line above the card already carries the app name), and the bottom cut
+lands in the gap where the visible window ends, so no row is sliced.
 """
 
 APP = {
@@ -14,19 +18,36 @@ APP = {
     "name_ar": "تذكير الدواء وسجل الجرعات",
     "palette": dict(primary="#1B6B5A", paper="#F4F7F5", accent="#0F4C40", ink="#12211C"),
     "motif": "checklist",
+    # Store art lives here, not in test/goldens: these are frames, not
+    # regression goldens.
     "captures_dir": "store/captures",
-    "captures_commit": None,
+    "captures_commit": "36c8b9b",
 }
 
-# capture, offset, caption en, caption ar
+# capture, offset, caption en, caption ar, bottom cut {store: (en, ar)}
 APPLE = [
-    ("home",  60, "Today's doses on one rail, at the times you set",
-                    "جرعات اليوم على خط واحد، في الأوقات التي حددتها"),
-    ("guide", 0, "What to write down, and what a missed dose actually means",
-                    "ما تكتبه، وما تعنيه الجرعة الفائتة"),
+    # The header is left out: the brand line above the card already says the
+    # app's name, and a frame never prints it twice.
+    ("home",    178, "The whole day's doses, and which ones are already taken",
+                     "جرعات اليوم كاملة، وما أُخذ منها بالفعل",
+                     {"apple": (2309, 2309), "play": (1800, 1800)}),
+    ("log",     178, "Every entry keeps the side effects and the notes with it",
+                     "كل تسجيل يحفظ الأعراض الجانبية والملاحظات معه",
+                     {"apple": (2331, 2367), "play": (1731, 1731)}),
+    # Cut in the gap after the day-by-day card: the by-medicine list below it
+    # repeats rows the frame has no space for.
+    ("program", 178, "Seven days of doses, counted the way they actually happened",
+                     "سبعة أيام من الجرعات، محسوبة كما حدثت فعلًا",
+                     {"apple": (2336, 2360), "play": (1792, 1813)}),
+    ("report",  178, "The whole fortnight on one page, ready to read out",
+                     "أسبوعان كاملان في صفحة واحدة، جاهزة لتقرأها بصوت مسموع",
+                     {"apple": (2308, 2346), "play": (1806, 1863)}),
+    ("guide",   178, "The rules that matter when a dose slips",
+                     "القواعد التي تهمّ عندما تفوتك جرعة",
+                     {"apple": (2322, 2322), "play": (1825, 1829)}),
 ]
 
-PLAY = APPLE[:2]
+PLAY = APPLE[:5]
 
 SEARCH = {
     "capture": "home",

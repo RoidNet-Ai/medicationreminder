@@ -42,7 +42,24 @@ Map<String, Object?> _entry(String date, String medicine, int taken, int missed,
       'note': note,
     };
 
+/// A dose logged the way the app logs it now: one entry per dose, carrying the
+/// dose key the rail writes. The dated entries below keep the older shape (one
+/// row for a day, no key), which is what every existing user's stored history
+/// looks like after the migration.
+Map<String, Object?> _dose(String date, String medicine, String clock) => {
+      'date': '${date}T${clock}:12.000',
+      'values': {
+        'medicine': medicine,
+        'dose': '${clock}|${medicine.trim().toLowerCase()}',
+        'taken': 1,
+        'missed': 0,
+      },
+      'note': '',
+    };
+
 final _entriesEn = [
+  _dose('2026-12-20', 'Metformin 500', '08:00'),
+  _dose('2026-12-20', 'Vitamin D', '09:00'),
   _entry('2026-12-19', 'Metformin 500', 2, 0, 2, 'ok', 'After breakfast and dinner.'),
   _entry('2026-12-18', 'Metformin 500', 2, 0, 3, 'ok', 'Mild stomach ache in the morning.'),
   _entry('2026-12-17', 'Metformin 500', 1, 1, 5, 'hard', 'Missed the evening dose, was out.'),
@@ -54,6 +71,8 @@ final _entriesEn = [
 ];
 
 final _entriesAr = [
+  _dose('2026-12-20', 'ميتفورمين 500', '08:00'),
+  _dose('2026-12-20', 'فيتامين د', '09:00'),
   _entry('2026-12-19', 'ميتفورمين 500', 2, 0, 2, 'ok', 'بعد الفطور والعشاء.'),
   _entry('2026-12-18', 'ميتفورمين 500', 2, 0, 3, 'ok', 'ألم خفيف في المعدة صباحاً.'),
   _entry('2026-12-17', 'ميتفورمين 500', 1, 1, 5, 'hard', 'فاتتني جرعة المساء، كنت خارج البيت.'),
@@ -83,13 +102,38 @@ Future<ByteData> _fileFont(String path) async {
   return ByteData.view(bytes.buffer);
 }
 
-Future<void> _loadFonts() async {
-  const sdk = '/tmp/flutter/bin/cache/artifacts/material_fonts';
+/// The SDK that is running this test, not a path that happens to exist on one
+/// machine. CI keeps Flutter in a toolcache, so a hardcoded /tmp/flutter made
+/// every run there fail in setUpAll before a single frame was drawn.
+String? _sdkFontDir() {
+  final candidates = <String>[
+    if (Platform.environment['FLUTTER_ROOT'] case final root?) '$root/bin/cache/artifacts/material_fonts',
+    '/tmp/flutter/bin/cache/artifacts/material_fonts',
+  ];
+  for (final dir in candidates) {
+    if (Directory(dir).existsSync()) return dir;
+  }
+  return null;
+}
+
+/// Set when the fonts cannot be found. A missing font is a skipped capture, not
+/// a red suite: the app itself is fine, this machine just cannot draw it.
+String? _skipReason;
+
+const _captureMode = bool.fromEnvironment('CAPTURE_MODE');
+
+Future<void> _loadFonts(String sdk) async {
+  // DejaVu rides in the Roboto family as the glyph fallback: the app prints a
+  // tick in one instruction line, and the SDK's Roboto has no U+2713, so
+  // without it the frame ships a tofu box where the phone shows a tick.
   final roboto = FontLoader('Roboto')
     ..addFont(_fileFont('$sdk/Roboto-Regular.ttf'))
     ..addFont(_fileFont('$sdk/Roboto-Medium.ttf'))
     ..addFont(_fileFont('$sdk/Roboto-Bold.ttf'));
   await roboto.load();
+  final symbols = FontLoader('DejaVu Sans')
+    ..addFont(_fileFont('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'));
+  await symbols.load();
   final arabic = FontLoader('Noto Sans Arabic')
     ..addFont(_fileFont('/usr/share/fonts/truetype/noto/NotoSansArabic-Regular.ttf'));
   await arabic.load();
@@ -124,8 +168,19 @@ Future<AppState> _boot({required bool arabic}) async {
 
 void main() {
   setUpAll(() async {
+    if (!_captureMode) {
+      // A plain `flutter test` must not write into tracked store art. The
+      // captures are only rebuilt on purpose, with -DCAPTURE_MODE=true.
+      _skipReason = 'capture run only: --dart-define=CAPTURE_MODE=true';
+      return;
+    }
+    final sdk = _sdkFontDir();
+    if (sdk == null) {
+      _skipReason = 'no Flutter SDK font directory: set FLUTTER_ROOT';
+      return;
+    }
     Directory(captureDir()).createSync(recursive: true);
-    await _loadFonts();
+    await _loadFonts(sdk);
   });
 
   for (final arabic in [false, true]) {
@@ -139,6 +194,10 @@ void main() {
     };
     for (final entry in screens.entries) {
       testWidgets('capture ${arabic ? 'ar' : 'en'} ${entry.key}', (tester) async {
+        if (_skipReason != null) {
+          markTestSkipped(_skipReason!);
+          return;
+        }
         debugDisableShadows = false; // real soft shadows, not solid shapes
         addTearDown(() => debugDisableShadows = true);
         final state = await _boot(arabic: arabic);
@@ -152,7 +211,15 @@ void main() {
             key: key,
             child: MaterialApp(
               debugShowCheckedModeBanner: false,
-              theme: buildTheme(spec),
+              theme: buildTheme(spec).copyWith(
+                textTheme: buildTheme(spec)
+                    .textTheme
+                    .apply(fontFamilyFallback: const [
+                      'DejaVu Sans',
+                      'Noto Sans Arabic',
+                      'Noto Naskh Arabic',
+                    ]),
+              ),
               locale: arabic ? const Locale('ar') : const Locale('en'),
               supportedLocales: const [Locale('en'), Locale('ar')],
               localizationsDelegates: GlobalMaterialLocalizations.delegates,
