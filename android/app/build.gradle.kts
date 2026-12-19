@@ -18,13 +18,32 @@ val hasReleaseKey = keystorePropertiesFile.exists() &&
     !keystoreProperties.getProperty("keyAlias").isNullOrBlank()
 
 // AdMob application id for the manifest placeholder. The real id arrives from
-// CI (ADMOB_APP_ID_ANDROID); Google's test app id is only the fallback so a
-// local build with no secrets still installs, and the Dart side requests no ad
-// unless a real banner unit id is in the build.
+// CI (ADMOB_APP_ID_ANDROID); empty means the SDK never initialises and the app
+// shows no ad. Google's test app id is never a fallback.
 val admobAppId: String =
     (System.getenv("ADMOB_APP_ID_ANDROID")
         ?: (project.findProperty("ADMOB_APP_ID_ANDROID") as String?)
         ?: "")
+
+
+if (admobAppId.isEmpty()) {
+    val admobMessage = listOf(
+        "==============================================================",
+        "ADMOB: this build has NO AdMob application id.",
+        "  Nothing supplied ADMOB_APP_ID_ANDROID (environment or -P).",
+        "  The SDK will not initialise, the app shows no ads, and no",
+        "  error appears at runtime: it earns nothing and looks fine.",
+        "  Set ADMOB_APP_ID_ANDROID to this app's app id from AdMob.",
+        "  Pass -PrequireAdmobAppId=true to make this a build failure.",
+        "==============================================================",
+    ).joinToString("\n")
+    if ((project.findProperty("requireAdmobAppId") as String?) == "true") {
+        throw GradleException(admobMessage)
+    }
+    logger.warn(admobMessage)
+} else {
+    logger.lifecycle("ADMOB: application id $admobAppId")
+}
 
 android {
     namespace = "com.roidnet.medicationreminder"
