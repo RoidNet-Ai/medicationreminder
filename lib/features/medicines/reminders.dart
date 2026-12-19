@@ -27,7 +27,6 @@ class ReminderService {
 
   bool _started = false;
   bool _on = false;
-  bool _exact = false;
   bool _zoneKnown = false;
   String? _error;
 
@@ -63,7 +62,6 @@ class ReminderService {
     await _createChannel();
     final prefs = await SharedPreferences.getInstance();
     _on = prefs.getBool(_prefsKey) ?? false;
-    _exact = await _canScheduleExact();
   }
 
   /// Turns reminders on: asks the permission now, and only schedules when the
@@ -76,13 +74,6 @@ class ReminderService {
       _on = false;
       await _persist(false);
       return false;
-    }
-    _exact = await _canScheduleExact();
-    if (!_exact) {
-      // Android 12+ can hold exact alarms back. Ask once, then keep going:
-      // an inexact alarm still reminds, it is just allowed to drift.
-      await _askExactPermission();
-      _exact = await _canScheduleExact();
     }
     _on = true;
     await _persist(true);
@@ -161,11 +152,11 @@ class ReminderService {
         ),
         iOS: DarwinNotificationDetails(),
       ),
-      // Exact when the phone allows it, otherwise the alarm the system will
-      // still accept: a reminder a few minutes late beats no reminder.
-      androidScheduleMode: _exact
-          ? AndroidScheduleMode.exactAllowWhileIdle
-          : AndroidScheduleMode.inexactAllowWhileIdle,
+      // Deliberately inexact. Play restricts the exact-alarm permissions to
+      // alarm clocks and calendars, and this is a medication reminder: a dose
+      // notification that can arrive a few minutes late is worth far more than
+      // one the store would not ship. The screen says so.
+      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       // Every day at this clock time, which is what a medicine schedule is.
       matchDateTimeComponents: DateTimeComponents.time,
     );
@@ -203,28 +194,6 @@ class ReminderService {
       _error = '$error';
     }
     return false;
-  }
-
-  Future<bool> _canScheduleExact() async {
-    try {
-      final android = _plugin.resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin>();
-      if (android == null) return true;
-      return await android.canScheduleExactNotifications() ?? true;
-    } catch (_) {
-      return false;
-    }
-  }
-
-  Future<void> _askExactPermission() async {
-    try {
-      await _plugin
-          .resolvePlatformSpecificImplementation<
-              AndroidFlutterLocalNotificationsPlugin>()
-          ?.requestExactAlarmsPermission();
-    } catch (_) {
-      // Declining leaves the inexact alarm in place.
-    }
   }
 
   Future<void> _setLocalZone() async {

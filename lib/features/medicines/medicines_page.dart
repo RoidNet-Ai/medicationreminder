@@ -206,6 +206,24 @@ class _MedicinesPageState extends State<MedicinesPage> {
                       : 'A notification from the phone at every time you set, with the app closed and after a restart.'),
                 ),
                 Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(Icons.schedule, size: 16, color: scheme.outline),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          _ar
+                              ? 'الوقت تقريبي: قد يصل الإشعار بعد الموعد بدقائق قليلة، لأن الهاتف يجمع التذكيرات لتوفير البطارية.'
+                              : 'The time is approximate: a notification can arrive a few minutes after the time you set, because the phone groups reminders to save battery.',
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Padding(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
