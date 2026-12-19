@@ -68,8 +68,12 @@ class _SignatureSectionState extends State<SignatureSection> {
                 style: Theme.of(context).textTheme.titleMedium,
               ),
             ),
+            // A slash between numbers reorders in a right-to-left line, so
+            // Arabic gets the word.
             Text(
-              '${lat(taken)} / ${lat(total)}',
+              lang == 'ar'
+                  ? '${lat(taken)} من ${lat(total)}'
+                  : '${lat(taken)} / ${lat(total)}',
               style: Theme.of(context).textTheme.titleMedium,
             ),
           ],
