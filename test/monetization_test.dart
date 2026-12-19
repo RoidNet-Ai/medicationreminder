@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:medicationreminder/core/monetize/ad_config.dart';
@@ -28,6 +30,21 @@ void main() {
     expect(await Billing.packages(), isEmpty,
         reason: 'no price is invented when the store is not wired');
     expect(await Billing.restore(), isFalse);
+  });
+
+  test('every ad request in lib is non-personalised', () {
+    final bare = <String>[];
+    for (final entity in Directory('lib').listSync(recursive: true)) {
+      if (entity is! File || !entity.path.endsWith('.dart')) continue;
+      final lines = entity.readAsLinesSync();
+      for (var i = 0; i < lines.length; i++) {
+        if (!lines[i].contains('AdRequest(')) continue;
+        if (!lines[i].contains('nonPersonalizedAds')) bare.add('${entity.path}:${i + 1}');
+      }
+    }
+    expect(bare, isEmpty,
+        reason: 'a personalised ad request beside a Tracking No declaration is a '
+            'false declaration: $bare');
   });
 
   test('a paid person stays unlocked with no store and no network', () async {
