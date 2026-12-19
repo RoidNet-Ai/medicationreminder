@@ -51,12 +51,19 @@ class MedicineAdherence {
     required this.due,
     required this.taken,
     required this.missed,
+    this.unplaced = 0,
   });
 
   final String name;
   final int due;
   final int taken;
   final int missed;
+
+  /// Doses an entry claimed that no scheduled dose was left to take. They are
+  /// counted in [taken] and [missed]; this is how many of those the app could
+  /// not put on a time, so the screen can say so instead of leaving its own
+  /// numbers looking short.
+  final int unplaced;
 
   /// Doses due with nothing against them. A medicine whose times were removed
   /// or edited can carry entries with no due dose left, so this never reads
@@ -106,6 +113,7 @@ AdherenceSummary buildAdherence({
   final missedByMedicine = <String, int>{};
   final takenByDay = <String, int>{};
   final missedByDay = <String, int>{};
+  final unplacedByMedicine = <String, int>{};
   final seen = <LogEntry>{};
 
   for (final medicine in medicines) {
@@ -122,6 +130,8 @@ AdherenceSummary buildAdherence({
         day: day,
       );
       seen.addAll(match.seen);
+      unplacedByMedicine[medicine.name] =
+          (unplacedByMedicine[medicine.name] ?? 0) + match.loose.length;
       for (final answer in [...match.answered.values, ...match.loose]) {
         if (answer.taken) {
           takenByMedicine[medicine.name] = (takenByMedicine[medicine.name] ?? 0) + 1;
@@ -163,6 +173,7 @@ AdherenceSummary buildAdherence({
         due: dueByMedicine[name] ?? 0,
         taken: takenByMedicine[name] ?? 0,
         missed: missedByMedicine[name] ?? 0,
+        unplaced: unplacedByMedicine[name] ?? 0,
       ),
   ];
 

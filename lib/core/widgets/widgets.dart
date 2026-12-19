@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../spec.dart';
+import '../l10n/arabic.dart';
 
 /// What to call a source on screen. In Arabic an English source title would be
 /// a sentence in another language in the middle of the page, so the Arabic
@@ -123,6 +124,39 @@ class DayLegend extends StatelessWidget {
           chip(scheme.error, arabic ? 'متجاوزة' : 'skipped'),
           chip(scheme.surfaceContainerHighest, arabic ? 'بلا سجل' : 'no record'),
         ],
+      ),
+    );
+  }
+}
+
+/// Doses a person logged that the app could not put on a time: the entry claimed
+/// more doses than the day had left, or it sat too far from every dose to be
+/// evidence for one. The count above it and the doses named below it would
+/// otherwise look like they disagree, and the honest sentence is that they do
+/// not - the app counted what was logged and still cannot say which dose it was.
+class UnplacedDoses extends StatelessWidget {
+  const UnplacedDoses({super.key, required this.count, required this.arabic});
+
+  final int count;
+  final bool arabic;
+
+  @override
+  Widget build(BuildContext context) {
+    if (count <= 0) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Text(
+        countWithUnit(
+          count,
+          arabic ? 'ar' : 'en',
+          one: 'جرعة واحدة مسجّلة بدون وقت',
+          two: 'جرعتان مسجّلتان بدون وقت',
+          few: 'جرعات مسجّلة بدون وقت',
+          many: 'جرعة مسجّلة بدون وقت',
+          singular: 'dose logged with no time',
+          plural: 'doses logged with no time',
+        ),
+        style: Theme.of(context).textTheme.bodySmall,
       ),
     );
   }

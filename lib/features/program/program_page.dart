@@ -42,7 +42,6 @@ class _ProgramPageState extends State<ProgramPage> {
     final state = widget.state;
     final lang = state.lang;
     final ar = lang == 'ar';
-    final scheme = Theme.of(context).colorScheme;
     final now = DateTime.now();
     final summary = buildAdherence(
       medicines: _store.items,
@@ -84,32 +83,14 @@ class _ProgramPageState extends State<ProgramPage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  ar
-                                      ? '${lat(summary.taken)} من ${lat(summary.due)} جرعة'
-                                      : '${lat(summary.taken)} of ${lat(summary.due)} doses',
-                                  style: Theme.of(context).textTheme.titleMedium,
-                                ),
-                              ),
-                              Pill(
-                                summary.takenShare == null
-                                    ? (ar ? 'لا سجل' : 'no record')
-                                    : percentLabel(
-                                        (summary.takenShare! * 100).round()),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 12),
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(8),
-                            child: LinearProgressIndicator(
-                              value: summary.takenShare ?? 0,
-                              minHeight: 10,
-                              backgroundColor: scheme.surfaceContainerHighest,
-                            ),
+                          // One denominator, and it is the week's: how much of
+                          // it carries a record. A percentage of the doses
+                          // logged sat beside it and read as the week's score.
+                          Text(
+                            ar
+                                ? '${lat(summary.logged)} من ${lat(summary.due)} جرعة مسجّلة'
+                                : '${lat(summary.logged)} of ${lat(summary.due)} ${summary.due == 1 ? 'dose' : 'doses'} logged',
+                            style: Theme.of(context).textTheme.titleMedium,
                           ),
                           const SizedBox(height: 10),
                           Text(
@@ -163,15 +144,24 @@ class _ProgramPageState extends State<ProgramPage> {
                     for (final item in summary.perMedicine)
                       Card(
                         margin: const EdgeInsets.only(bottom: 8),
-                        child: ListTile(
-                          title: Text(
-                            item.name,
-                            style: const TextStyle(fontWeight: FontWeight.w700),
-                          ),
-                          subtitle: Text(
-                            ar
-                                ? 'مأخوذة ${lat(item.taken)} · متجاوزة ${lat(item.missed)} · بلا سجل ${lat(item.unrecorded)}'
-                                : 'taken ${lat(item.taken)} · skipped ${lat(item.missed)} · no record ${lat(item.unrecorded)}',
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                item.name,
+                                style: const TextStyle(fontWeight: FontWeight.w700),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                ar
+                                    ? 'مأخوذة ${lat(item.taken)} · متجاوزة ${lat(item.missed)} · بلا سجل ${lat(item.unrecorded)}'
+                                    : 'taken ${lat(item.taken)} · skipped ${lat(item.missed)} · no record ${lat(item.unrecorded)}',
+                                style: Theme.of(context).textTheme.bodyMedium,
+                              ),
+                              UnplacedDoses(count: item.unplaced, arabic: ar),
+                            ],
                           ),
                         ),
                       ),

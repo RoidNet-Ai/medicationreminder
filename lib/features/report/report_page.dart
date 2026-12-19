@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/l10n/arabic.dart';
 import '../../core/l10n/digits.dart';
 import '../../core/l10n/strings.dart';
 import '../../core/state/app_state.dart';
@@ -93,21 +94,16 @@ class _ReportPageState extends State<ReportPage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  ar ? 'الجرعات المسجّلة' : 'Doses logged',
-                                  style: Theme.of(context).textTheme.titleMedium,
-                                ),
-                              ),
-                              Pill(
-                                summary.takenShare == null
-                                    ? (ar ? 'لا سجل' : 'no record')
-                                    : percentLabel(
-                                        (summary.takenShare! * 100).round()),
-                              ),
-                            ],
+                          // The headline is how much of the window carries a
+                          // record at all. A percentage of the doses logged
+                          // used to sit here instead, and a person who had
+                          // logged a quarter of their doses read "93%" and
+                          // concluded they were doing well.
+                          Text(
+                            ar
+                                ? '${lat(summary.logged)} من ${lat(summary.due)} جرعة مسجّلة'
+                                : '${lat(summary.logged)} of ${lat(summary.due)} ${summary.due == 1 ? 'dose' : 'doses'} logged',
+                            style: Theme.of(context).textTheme.titleMedium,
                           ),
                           const SizedBox(height: 10),
                           Wrap(
@@ -139,8 +135,8 @@ class _ReportPageState extends State<ReportPage> {
                           const SizedBox(height: 10),
                           Text(
                             ar
-                                ? 'النسبة محسوبة من الجرعات التي سجلتها، لا من كل المواعيد: الجرعة بلا سجل ليست فشلاً ولا نجاحاً، والتطبيق لا يعرف.'
-                                : 'The share is of the doses you logged, not of every time set: a dose with no record is neither a failure nor a success, and the app does not know which it was.',
+                                ? 'الجرعة بلا سجل ليست فشلاً ولا نجاحاً: التطبيق لا يعرف.'
+                                : 'A dose with no record is neither a failure nor a success: the app does not know which it was.',
                             style: Theme.of(context).textTheme.bodySmall,
                           ),
                         ],
@@ -183,6 +179,7 @@ class _ReportPageState extends State<ReportPage> {
                                   ),
                                 ],
                               ),
+                              UnplacedDoses(count: item.unplaced, arabic: ar),
                             ],
                           ),
                         ),
@@ -195,7 +192,7 @@ class _ReportPageState extends State<ReportPage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          for (final day in summary.perDay.reversed)
+                          for (final day in summary.perDay)
                             Padding(
                               padding: const EdgeInsets.only(bottom: 6),
                               child: Row(
@@ -234,9 +231,7 @@ class _ReportPageState extends State<ReportPage> {
                       child: Padding(
                         padding: const EdgeInsets.all(14),
                         child: Text(
-                          ar
-                              ? 'الأكثر تجاوزاً: ${worst.name}، ${lat(worst.missed)} جرعة. إن كان التجاوز في الوقت نفسه كل مرة، فغيّر ذلك الموعد بدل أن تعِد نفسك بالالتزام.'
-                              : 'Skipped most: ${worst.name}, ${lat(worst.missed)} doses. If they were skipped at the same time each day, move that time rather than promising yourself to do better.',
+                          _skippedLine(worst, ar),
                           style: const TextStyle(height: 1.5),
                         ),
                       ),
@@ -306,6 +301,23 @@ class _ReportPageState extends State<ReportPage> {
     );
   }
 
+  /// "3 doses" / "3 جرعات": one dose is not "1 doses", and Arabic agrees its
+  /// noun with the number.
+  String _doses(int n, bool ar) => countWithUnit(
+        n,
+        ar ? 'ar' : 'en',
+        one: 'جرعة واحدة',
+        two: 'جرعتان',
+        few: 'جرعات',
+        many: 'جرعة',
+        singular: 'dose',
+        plural: 'doses',
+      );
+
+  String _skippedLine(MedicineAdherence worst, bool ar) => ar
+      ? 'الأكثر تجاوزاً: ${worst.name}، ${_doses(worst.missed, true)}. إن كان التجاوز في الوقت نفسه كل مرة، فغيّر ذلك الموعد بدل أن تعِد نفسك بالالتزام.'
+      : 'Skipped most: ${worst.name}, ${_doses(worst.missed, false)}. If they were skipped at the same time each day, move that time rather than promising yourself to do better.';
+
   String _describeMissing(String row, String lang) {
     final parts = row.split('|');
     final day = DateTime.tryParse(parts[0]);
@@ -324,15 +336,18 @@ class _ReportPageState extends State<ReportPage> {
     lines.add(ar
         ? 'مأخوذة ${lat(summary.taken)} · متجاوزة ${lat(summary.missed)} · بلا سجل ${lat(summary.unrecorded)} · مستحقة ${lat(summary.due)}'
         : 'taken ${lat(summary.taken)} · skipped ${lat(summary.missed)} · no record ${lat(summary.unrecorded)} · due ${lat(summary.due)}');
-    if (summary.takenShare != null) {
-      lines.add(ar
-          ? 'من الجرعات المسجّلة: ${lat((summary.takenShare! * 100).round())}%'
-          : 'of the doses logged: ${lat((summary.takenShare! * 100).round())}%');
-    }
+    lines.add(ar
+        ? '${lat(summary.logged)} من ${lat(summary.due)} جرعة مسجّلة'
+        : '${lat(summary.logged)} of ${lat(summary.due)} ${summary.due == 1 ? 'dose' : 'doses'} logged');
     for (final item in summary.perMedicine) {
       lines.add(ar
           ? '${item.name}: مأخوذة ${lat(item.taken)} · متجاوزة ${lat(item.missed)} · بلا سجل ${lat(item.unrecorded)}'
           : '${item.name}: taken ${lat(item.taken)} · skipped ${lat(item.missed)} · no record ${lat(item.unrecorded)}');
+      if (item.unplaced > 0) {
+        lines.add(ar
+            ? '${item.name}: ${lat(item.unplaced)} جرعة مسجّلة بدون وقت'
+            : '${item.name}: ${lat(item.unplaced)} ${item.unplaced == 1 ? 'dose' : 'doses'} logged with no time');
+      }
     }
     return lines;
   }

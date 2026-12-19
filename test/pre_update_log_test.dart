@@ -264,6 +264,10 @@ void main() {
       expect(summary.due, 7);
       expect(summary.taken, 2);
       expect(summary.unrecorded, 5);
+      // The two doses are counted and neither is put on a time, which is what
+      // the screen says in words under the medicine.
+      final row = summary.perMedicine.single;
+      expect(row.unplaced, 2);
       final missing = unrecordedDoses(
         medicines: const [nightly],
         entries: entries,
