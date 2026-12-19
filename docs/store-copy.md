@@ -36,7 +36,7 @@ Full description:
 
 لكل دواء تحفظ القاعدة التي أعطاك إياها الصيدلي عن الجرعة الفائتة، حتى لا يتحول تأخر المساء إلى تخمين. ويشرح الدليل المسائل العملية: ماذا تفعل عند الجرعة المزدوجة، وأي الأعراض الجانبية يستحق التدوين، وكيف تتعامل مع الصيام والسفر بين المناطق الزمنية والجراحة والحمل، وما يجب أن يراقبه من يساعدك.
 
-كل شيء يبقى على هاتفك. لا حساب ولا سحابة ولا تحليلات ولا إعلانات، ويعمل دون اتصال.
+كل شيء يبقى على هاتفك. لا حساب ولا سحابة ولا تحليلات، ويعمل دون اتصال. النسخة المجانية تعرض إعلاناً واحداً غير مخصص، وبرو تزيله.
 
 بالعربية والإنجليزية مع دعم كامل للاتجاه من اليمين إلى اليسار.
 
@@ -55,4 +55,4 @@ Full description:
 
 ## Store declarations
 
-Health apps declaration: this is a reminder and logging app, not a medical device, and it makes no diagnostic or treatment claim. Data safety: all data stays on device, nothing collected, nothing shared. Ads: none in this build. Privacy policy required before upload.
+Health apps declaration: this is a reminder and logging app, not a medical device, and it makes no diagnostic or treatment claim. Data safety: all data stays on device, nothing collected, nothing shared. Ads: one non-personalised banner, no tracking and no ATT prompt; one lifetime in-app purchase (Pro) removes it and adds the appointment sheet. Privacy policy required before upload.
