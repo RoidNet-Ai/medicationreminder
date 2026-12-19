@@ -141,6 +141,7 @@ class AppSpec {
     this.foods = const [],
     this.foodTitleEn = '',
     this.foodTitleAr = '',
+    this.hasSound = false,
   });
 
   final String id;
@@ -167,6 +168,7 @@ class AppSpec {
   final List<FoodEntry> foods;
   final String foodTitleEn;
   final String foodTitleAr;
+  final bool hasSound;
 
   String foodTitle(String lang) => lang == 'ar' ? foodTitleAr : foodTitleEn;
 

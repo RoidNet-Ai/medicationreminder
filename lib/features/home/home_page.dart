@@ -118,7 +118,11 @@ class HomePage extends StatelessWidget {
                           child: Text(t('your_progress', lang),
                               style: Theme.of(context).textTheme.titleMedium),
                         ),
-                        Pill('${lat(done)} / ${lat(total)}'),
+                        // "6 / 27" reorders to "27 / 6" in a right-to-left
+                        // line, so Arabic gets a word instead of a slash.
+                        Pill(lang == 'ar'
+                            ? '${lat(done)} من ${lat(total)}'
+                            : '${lat(done)} / ${lat(total)}'),
                       ],
                     ),
                     const SizedBox(height: 12),
