@@ -27,7 +27,6 @@ import 'package:medicationreminder/features/program/program_page.dart';
 import 'package:medicationreminder/features/report/report_page.dart';
 import 'package:medicationreminder/features/settings/settings_page.dart';
 import 'package:medicationreminder/data/app_spec.dart';
-import 'package:medicationreminder/spec.dart';
 
 Map<String, Object?> _entry(String date, String medicine, int taken, int missed,
         int side, String mood, String note) =>
