@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'medicine_store.dart';
-import 'reminder_check_page.dart';
 import 'reminders.dart';
 
 /// The medicine list: the rule that applies when a dose is late, and the clock
@@ -177,23 +176,7 @@ class _MedicinesPageState extends State<MedicinesPage> {
     final remindersOn = _reminders.on;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(_ar ? 'أدويتي' : 'My medicines'),
-        actions: [
-          IconButton(
-            tooltip: _ar ? 'فحص التذكيرات' : 'Reminder check',
-            icon: const Icon(Icons.alarm_on_outlined),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => ReminderCheckPage(
-                  store: widget.store,
-                  arabic: _ar,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
+      appBar: AppBar(title: Text(_ar ? 'أدويتي' : 'My medicines')),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
         children: [

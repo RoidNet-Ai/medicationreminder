@@ -4,7 +4,6 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/config/app_config.dart';
 import '../../core/l10n/strings.dart';
 import '../../core/state/app_state.dart';
-import '../../core/widgets/widgets.dart';
 import '../../data/app_spec.dart';
 
 class AboutPage extends StatelessWidget {
@@ -63,7 +62,7 @@ class AboutPage extends StatelessWidget {
           for (final source in spec.sources)
             ListTile(
               contentPadding: EdgeInsets.zero,
-              title: Text(sourceLabel(source, lang)),
+              title: Text(source.label),
               subtitle: Text(source.url),
               trailing: const Icon(Icons.open_in_new, size: 18),
               onTap: () async {

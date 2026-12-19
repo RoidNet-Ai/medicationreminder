@@ -26,7 +26,6 @@ class RailDose {
     required this.status,
     required this.rule,
     required this.planned,
-    this.entry,
   });
 
   final int hour;
@@ -39,23 +38,8 @@ class RailDose {
   /// from an entry that was logged on its own.
   final bool planned;
 
-  /// The entry that answers this dose, when one does. The rail offers to undo
-  /// it, and undo has to remove this exact entry rather than the newest one.
-  final LogEntry? entry;
-
   String get clock => formatClock(hour, minute);
-
-  /// The identity of this dose: its time and its medicine. A dose logged from
-  /// the rail carries this string, so the row is answered by the entry that was
-  /// written for it and not by a guess about which entry came nearest.
-  String get key => doseKey(medicine, clock);
-
-  bool get logged => entry != null;
 }
-
-/// The identity of one dose of one medicine on one day.
-String doseKey(String medicine, String clock) =>
-    '${clock.trim()}|${medicine.trim().toLowerCase()}';
 
 /// How late a dose can be logged and still count as that dose. Without it the
 /// rail would call a dose missed at the same minute the notification fired.
@@ -63,10 +47,8 @@ const Duration doseGrace = Duration(minutes: 30);
 
 /// Builds the day's rail from the reminder times and today's entries.
 ///
-/// An entry that names its dose answers that dose exactly. An entry written
-/// before doses carried a key, or typed by hand, still answers the nearest
-/// planned dose of the same medicine inside [matchWindow], so an older log is
-/// not thrown away. An entry that matches nothing is still shown, so the rail
+/// A planned dose takes the nearest entry for the same medicine within
+/// [matchWindow]; an entry that matches nothing is still shown, so the rail
 /// never hides a dose the person actually logged.
 List<RailDose> buildRail({
   required List<Medicine> medicines,
@@ -102,26 +84,14 @@ List<RailDose> buildRail({
 
     for (final time in plannedTimes) {
       final due = DateTime(today.year, today.month, today.day, time.$1, time.$2);
-      final clock = formatClock(time.$1, time.$2);
-      final wanted = doseKey(medicine.name, clock);
       LogEntry? match;
+      var best = matchWindow;
       for (final entry in mine) {
         if (consumed.contains(entry)) continue;
-        if ((entry.values['dose'] as String?) == wanted) {
+        final gap = entry.date.difference(due).abs();
+        if (gap <= best) {
+          best = gap;
           match = entry;
-          break;
-        }
-      }
-      if (match == null) {
-        var best = matchWindow;
-        for (final entry in mine) {
-          if (consumed.contains(entry)) continue;
-          if ((entry.values['dose'] as String?) != null) continue;
-          final gap = entry.date.difference(due).abs();
-          if (gap <= best) {
-            best = gap;
-            match = entry;
-          }
         }
       }
       if (match != null) consumed.add(match);
@@ -132,7 +102,6 @@ List<RailDose> buildRail({
         status: _statusOf(match, due, now),
         rule: medicine.rule,
         planned: true,
-        entry: match,
       ));
     }
   }
@@ -146,7 +115,6 @@ List<RailDose> buildRail({
       status: _statusOf(entry, entry.date, now),
       rule: _ruleFor(medicines, _nameOf(entry)),
       planned: false,
-      entry: entry,
     ));
   }
 

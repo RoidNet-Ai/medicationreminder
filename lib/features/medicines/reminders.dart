@@ -1,7 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
-
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -14,11 +12,6 @@ import 'medicine_store.dart';
 /// daily. The notification is handed to the operating system, so it fires with
 /// the app closed and comes back after a reboot; nothing here needs a server,
 /// and nothing is sent anywhere.
-///
-/// Two things this file deliberately does not claim: that the phone will fire
-/// on the exact minute (it will not; see [scheduleModeNote]), and that a
-/// scheduled alarm was seen by anyone. [ReminderCheckPage] exists so the person
-/// can prove the second one on their own phone in a minute.
 class ReminderService {
   ReminderService._();
 
@@ -29,15 +22,6 @@ class ReminderService {
   static const _channelName = 'Dose reminders';
   static const _channelDescription =
       'A notification at each dose time you set on a medicine.';
-
-  /// The id the test reminder always uses, so a second test replaces the first
-  /// instead of leaving a stray alarm behind.
-  static const testId = 20261219;
-
-  /// What the person tapped, as `medicine|HH:mm`. The app listens to this and
-  /// opens that dose, so a reminder leads to the dose it is about instead of to
-  /// the home screen.
-  static final ValueNotifier<String?> openedDose = ValueNotifier<String?>(null);
 
   final FlutterLocalNotificationsPlugin _plugin = FlutterLocalNotificationsPlugin();
 
@@ -51,7 +35,6 @@ class ReminderService {
   bool get available => _started;
   bool get on => _on;
   String? get error => _error;
-  bool get zoneKnown => _zoneKnown;
 
   /// Initialises the plugin and reads the saved switch. It asks for no
   /// permission: the prompt belongs to the moment the person turns reminders
@@ -70,14 +53,6 @@ class ReminderService {
             requestBadgePermission: false,
           ),
         ),
-        // A tap on a dose reminder carries the medicine and the time it was
-        // set for. Without this the notification opened the app and the person
-        // had to find the dose again.
-        onDidReceiveNotificationResponse: (response) {
-          final payload = response.payload;
-          if (payload == null || payload.isEmpty) return;
-          openedDose.value = payload;
-        },
       );
       _started = true;
     } catch (error) {
@@ -124,16 +99,11 @@ class ReminderService {
     if (!_started || !_on) return;
     try {
       await _plugin.cancelAll();
-      // Ids are handed out in order rather than hashed from the name and the
-      // time: two medicines with the same name at the same time used to hash to
-      // one id, and the second alarm silently replaced the first.
-      var next = 1;
       for (final medicine in medicines) {
         for (final raw in medicine.times) {
           final parsed = parseClock(raw);
           if (parsed == null) continue;
-          await _scheduleOne(medicine, parsed.$1, parsed.$2,
-              arabic: arabic, id: next++);
+          await _scheduleOne(medicine, parsed.$1, parsed.$2, arabic: arabic);
         }
       }
     } catch (error) {
@@ -141,86 +111,8 @@ class ReminderService {
     }
   }
 
-  /// Schedules one real dose reminder a [delay] from now, with the same channel
-  /// and the same wording a dose reminder uses, so the test proves the path a
-  /// real reminder takes rather than a different one.
-  Future<bool> sendTest(Duration delay, {required bool arabic}) async {
-    await start();
-    if (!_started) return false;
-    final granted = await _askPermission();
-    if (!granted) return false;
-    try {
-      await _plugin.cancel(id: testId);
-      final when = tz.TZDateTime.now(tz.local).add(delay);
-      await _plugin.zonedSchedule(
-        id: testId,
-        title: arabic ? 'هذا إشعار تجريبي' : 'This is a test reminder',
-        body: arabic
-            ? 'إن وصلتك هذه، فالتذكيرات تصل على هذا الهاتف. ارجع إلى التطبيق وأكّد.'
-            : 'If you can read this, reminders reach this phone. Go back to the app and confirm.',
-        payload: 'test',
-        scheduledDate: when,
-        notificationDetails: _details(),
-        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-      );
-      return true;
-    } catch (error) {
-      _error = '$error';
-      return false;
-    }
-  }
-
-  Future<void> cancelTest() async {
-    if (!_started) return;
-    try {
-      await _plugin.cancel(id: testId);
-    } catch (_) {
-      // Nothing scheduled is not a failure worth showing.
-    }
-  }
-
-  /// Whether the phone will show notifications for this app at all. Null when
-  /// the platform cannot answer, which the screen shows as unknown rather than
-  /// as a yes.
-  Future<bool?> notificationsAllowed() async {
-    if (!_started) return null;
-    try {
-      final android = _plugin.resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin>();
-      if (android != null) return await android.areNotificationsEnabled();
-      final ios = _plugin.resolvePlatformSpecificImplementation<
-          IOSFlutterLocalNotificationsPlugin>();
-      if (ios != null) {
-        final options = await ios.checkPermissions();
-        return options?.isEnabled ?? options?.isAlertEnabled;
-      }
-    } catch (_) {
-      return null;
-    }
-    return null;
-  }
-
-  /// Every alarm the operating system is currently holding, oldest first. This
-  /// is the only honest answer to "are my reminders actually set?" - it reads
-  /// back what was handed over, rather than repeating what the app intended.
-  Future<List<ScheduledAlarm>> scheduled() async {
-    if (!_started) return const [];
-    try {
-      final pending = await _plugin.pendingNotificationRequests();
-      final out = <ScheduledAlarm>[];
-      for (final request in pending) {
-        if (request.id == testId) continue;
-        out.add(ScheduledAlarm(id: request.id, title: request.title ?? ''));
-      }
-      return out;
-    } catch (error) {
-      _error = '$error';
-      return const [];
-    }
-  }
-
   Future<void> _scheduleOne(Medicine medicine, int hour, int minute,
-      {required bool arabic, required int id}) async {
+      {required bool arabic}) async {
     final now = DateTime.now();
     var local = DateTime(now.year, now.month, now.day, hour, minute);
     if (!local.isAfter(now)) {
@@ -233,7 +125,6 @@ class ReminderService {
         ? tz.TZDateTime(
             tz.local, local.year, local.month, local.day, local.hour, local.minute)
         : tz.TZDateTime.from(local.subtract(now.timeZoneOffset), tz.UTC);
-    final clock = formatClock(hour, minute);
     final title = arabic
         ? 'موعد ${medicine.name}'
         : 'Time for ${medicine.name}';
@@ -245,23 +136,12 @@ class ReminderService {
             ? 'Open the app to log the dose.'
             : 'Open the app to log the dose. This medicine\'s rule: ${medicine.rule}');
     await _plugin.zonedSchedule(
-      id: id,
+      id: _idFor('${medicine.name.toLowerCase()}@$hour:$minute'),
       title: title,
       body: body,
-      payload: '$clock|${medicine.name}',
+      payload: medicine.name,
       scheduledDate: when,
-      notificationDetails: _details(),
-      // Deliberately inexact. Play restricts the exact-alarm permissions to
-      // alarm clocks and calendars, and this is a medication reminder: a dose
-      // notification that can arrive a few minutes late is worth far more than
-      // one the store would not ship. The screen says so.
-      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-      // Every day at this clock time, which is what a medicine schedule is.
-      matchDateTimeComponents: DateTimeComponents.time,
-    );
-  }
-
-  NotificationDetails _details() => const NotificationDetails(
+      notificationDetails: const NotificationDetails(
         android: AndroidNotificationDetails(
           _channelId,
           _channelName,
@@ -271,7 +151,16 @@ class ReminderService {
           category: AndroidNotificationCategory.reminder,
         ),
         iOS: DarwinNotificationDetails(),
-      );
+      ),
+      // Deliberately inexact. Play restricts the exact-alarm permissions to
+      // alarm clocks and calendars, and this is a medication reminder: a dose
+      // notification that can arrive a few minutes late is worth far more than
+      // one the store would not ship. The screen says so.
+      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      // Every day at this clock time, which is what a medicine schedule is.
+      matchDateTimeComponents: DateTimeComponents.time,
+    );
+  }
 
   Future<void> _createChannel() async {
     try {
@@ -317,6 +206,15 @@ class ReminderService {
     }
   }
 
+  int _idFor(String key) {
+    var hash = 2166136261;
+    for (final unit in key.codeUnits) {
+      hash = (hash ^ unit) * 16777619;
+      hash &= 0x7FFFFFFF;
+    }
+    return hash == 0 ? 1 : hash;
+  }
+
   Future<void> _persist(bool value) async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -325,11 +223,4 @@ class ReminderService {
       // A store that cannot write the switch still leaves the alarms armed.
     }
   }
-}
-
-/// One alarm the operating system is holding for this app.
-class ScheduledAlarm {
-  const ScheduledAlarm({required this.id, required this.title});
-  final int id;
-  final String title;
 }
