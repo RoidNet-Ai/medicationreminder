@@ -127,9 +127,11 @@ class HomePage extends StatelessWidget {
                         ),
                         // "6 / 27" reorders to "27 / 6" in a right-to-left
                         // line, so Arabic gets a word instead of a slash.
+                        // The count names its unit: "9 / 36" alone leaves the
+                        // reader to work out what is being counted.
                         Pill(lang == 'ar'
-                            ? '${lat(done)} من ${lat(total)}'
-                            : '${lat(done)} / ${lat(total)}'),
+                            ? '${lat(done)} من ${lat(total)} ${t('steps_word', lang)}'
+                            : '${lat(done)} / ${lat(total)} ${t('steps_word', lang)}'),
                       ],
                     ),
                     const SizedBox(height: 12),
@@ -330,7 +332,7 @@ class _WeekCard extends StatelessWidget {
                       await state.setDateFlag('programme_start', picked);
                     }
                   },
-                  child: Text(lang == 'ar' ? 'حدد التاريخ' : 'Set the date'),
+                  child: Text(t('pick_date', lang)),
                 ),
               ),
             ],

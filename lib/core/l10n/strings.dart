@@ -8,7 +8,7 @@ const Map<String, Map<String, String>> uiStrings = {
   'arabic': {'en': 'Arabic', 'ar': 'العربية'},
   'home': {'en': 'Home', 'ar': 'الرئيسية'},
   'today': {'en': 'Today', 'ar': 'اليوم'},
-  'programme': {'en': 'Programme', 'ar': 'البرنامج'},
+  'programme': {'en': 'Program', 'ar': 'البرنامج'},
   'log': {'en': 'Log', 'ar': 'السجل'},
   'guide': {'en': 'Guide', 'ar': 'الدليل'},
   'settings': {'en': 'Settings', 'ar': 'الإعدادات'},
@@ -65,6 +65,14 @@ const Map<String, Map<String, String>> uiStrings = {
   'contact': {'en': 'Contact the developer', 'ar': 'تواصل مع المطور'},
   'understood': {'en': 'I understand', 'ar': 'فهمت'},
   'average': {'en': 'average', 'ar': 'المتوسط'},
+  'steps_word': {'en': 'steps', 'ar': 'خطوة'},
+  'pick_date': {'en': 'Set the start date', 'ar': 'حدد تاريخ البداية'},
+  'pick_date_f': {'en': 'Set the start date', 'ar': 'حددي تاريخ البداية'},
+  'example_clear_f': {'en': 'Clear the example', 'ar': 'امسحي المثال'},
+  'add_entry_f': {'en': 'Add entry', 'ar': 'أضيفي تسجيلة'},
+  'read_more_f': {'en': 'Read more', 'ar': 'اقرئي المزيد'},
+  'share_report_f': {'en': 'Share summary', 'ar': 'شاركي الملخص'},
+  'open_source_f': {'en': 'Open source', 'ar': 'افتحي المصدر'},
   'of_word': {'en': 'of', 'ar': 'من'},
   'pro_title': {'en': 'Pro', 'ar': 'برو'},
   'pro_body': {
@@ -108,7 +116,17 @@ const Map<String, Map<String, String>> uiStrings = {
   },
 };
 
+/// True when this app speaks to a woman (postpartum, menopause). Set once from
+/// the spec at startup, so a button and the prose beside it use one voice. An
+/// app that says ابدئي in a paragraph and ابدأ on the button reads as two
+/// authors.
+bool feminineVoice = false;
+
 String t(String key, String lang) {
+  if (lang == 'ar' && feminineVoice) {
+    final gendered = uiStrings['${key}_f'];
+    if (gendered != null) return gendered['ar'] ?? key;
+  }
   final row = uiStrings[key];
   if (row == null) return key;
   return row[lang] ?? row['en'] ?? key;

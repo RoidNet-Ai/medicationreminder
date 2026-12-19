@@ -149,6 +149,7 @@ class AppSpec {
     this.proBenefitsAr = const [],
     this.sheetIntroEn = '',
     this.sheetIntroAr = '',
+    this.feminine = false,
   });
 
   final String id;
@@ -187,6 +188,10 @@ class AppSpec {
   final List<String> proBenefitsAr;
   final String sheetIntroEn;
   final String sheetIntroAr;
+
+  /// The app addresses a woman: postpartum recovery and the menopause tracker.
+  /// Every Arabic imperative in the shared chrome follows it.
+  final bool feminine;
 
   String foodTitle(String lang) => lang == 'ar' ? foodTitleAr : foodTitleEn;
 

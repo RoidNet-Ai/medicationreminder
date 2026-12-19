@@ -19,6 +19,7 @@ const AppSpec spec = AppSpec(
   proHeadlineAr: 'بلا إعلانات، وصفحة واحدة للصيدلي.',
   sheetIntroEn: 'Your medicines, the rule you set for each one, and every dose you logged.',
   sheetIntroAr: 'أدويتك، والقاعدة التي حددتها لكل دواء، وكل جرعة سجلتها.',
+  feminine: false,
   proBenefitsEn: [
     'Your medicines and their rules on one sheet, ready to read out',
     'The full dose record, not only the last few days',
