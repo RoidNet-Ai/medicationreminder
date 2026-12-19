@@ -17,6 +17,15 @@ val hasReleaseKey = keystorePropertiesFile.exists() &&
     !keystoreProperties.getProperty("storePassword").isNullOrBlank() &&
     !keystoreProperties.getProperty("keyAlias").isNullOrBlank()
 
+// AdMob application id for the manifest placeholder. The real id arrives from
+// CI (ADMOB_APP_ID_ANDROID); Google's test app id is only the fallback so a
+// local build with no secrets still installs, and the Dart side requests no ad
+// unless a real banner unit id is in the build.
+val admobAppId: String =
+    (System.getenv("ADMOB_APP_ID_ANDROID")
+        ?: (project.findProperty("ADMOB_APP_ID_ANDROID") as String?)
+        ?: "ca-app-pub-3940256099942544~3347511713")
+
 android {
     namespace = "com.roidnet.medicationreminder"
     compileSdk = flutter.compileSdkVersion
@@ -29,6 +38,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
+        manifestPlaceholders["admobAppId"] = admobAppId
         applicationId = "com.roidnet.medicationreminder"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.

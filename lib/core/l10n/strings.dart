@@ -43,8 +43,8 @@ const Map<String, Map<String, String>> uiStrings = {
   },
   'reset_done': {'en': 'All data deleted.', 'ar': 'تم حذف كل البيانات.'},
   'offline_note': {
-    'en': 'Works offline. No account, no cloud, nothing leaves your phone.',
-    'ar': 'يعمل دون إنترنت. بلا حساب وبلا سحابة، ولا شيء يخرج من هاتفك.'
+    'en': 'Works offline. No account and no cloud: your entries stay on this phone.',
+    'ar': 'يعمل دون إنترنت. بلا حساب وبلا سحابة: تسجيلاتك تبقى على هذا الهاتف.'
   },
   'open_source': {'en': 'Open source', 'ar': 'افتح المصدر'},
   'entries': {'en': 'entries', 'ar': 'تسجيلات'},
@@ -65,7 +65,47 @@ const Map<String, Map<String, String>> uiStrings = {
   'contact': {'en': 'Contact the developer', 'ar': 'تواصل مع المطور'},
   'understood': {'en': 'I understand', 'ar': 'فهمت'},
   'average': {'en': 'average', 'ar': 'المتوسط'},
-
+  'of_word': {'en': 'of', 'ar': 'من'},
+  'pro_title': {'en': 'Pro', 'ar': 'برو'},
+  'pro_body': {
+    'en': 'One payment, kept. No ads, and the appointment sheet.',
+    'ar': 'دفعة واحدة تبقى معك. بلا إعلانات، ومعها ورقة الموعد.'
+  },
+  'pro_no_ads': {'en': 'No ads anywhere in the app', 'ar': 'بلا إعلانات في التطبيق'},
+  'pro_sheet': {
+    'en': 'The appointment sheet: your record on one page',
+    'ar': 'ورقة الموعد: سجلك في صفحة واحدة'
+  },
+  'pro_open': {'en': 'See what Pro adds', 'ar': 'اعرف ما تضيفه برو'},
+  'pro_active': {'en': 'Pro is on', 'ar': 'برو مفعّلة'},
+  'pro_restore': {'en': 'Restore a purchase', 'ar': 'استعادة عملية شراء'},
+  'pro_unavailable': {
+    'en': 'Buying is not available in this build yet. Everything you have logged still works, and nothing is charged.',
+    'ar': 'الشراء غير متاح في هذه النسخة بعد. كل ما سجلته يعمل، ولا يُخصم شيء.'
+  },
+  'pro_thanks': {'en': 'Pro is on. Thank you.', 'ar': 'تم تشغيل برو. شكراً لك.'},
+  'not_now': {'en': 'Not now', 'ar': 'ليس الآن'},
+  'sheet_title': {'en': 'Appointment sheet', 'ar': 'ورقة الموعد'},
+  'sheet_tile_body': {
+    'en': 'Your record gathered into one page to read out or hand over',
+    'ar': 'سجلك مجموعة في صفحة واحدة لتقرأها أو تسلّمها'
+  },
+  'sheet_prepared': {'en': 'Prepared', 'ar': 'أُعدّت في'},
+  'sheet_medicines': {'en': 'Medicines and their rules', 'ar': 'الأدوية وقواعدها'},
+  'sheet_record': {'en': 'Record', 'ar': 'السجل'},
+  'sheet_ask': {'en': 'Worth raising in the appointment', 'ar': 'جدير بالذكر في الموعد'},
+  'sheet_locked_title': {
+    'en': 'The appointment sheet is part of Pro',
+    'ar': 'ورقة الموعد جزء من برو'
+  },
+  'sheet_locked_body': {
+    'en': 'Everything you have logged stays free and stays on this phone. The sheet takes that record and lays it out for a consultation: dates, values, medicines and the questions worth asking.',
+    'ar': 'كل ما سجلته يبقى مجاناً ويبقى على هذا الهاتف. الورقة تأخذ هذا السجل وترتبه لموعد طبي: التواريخ والقيم والأدوية والأسئلة الجديرة بالطرح.'
+  },
+  'ads_note': {
+    'en': 'The free version shows one banner ad. It is non-personalised: no profile, no tracking, and nothing you log is sent with it.',
+    'ar': 'النسخة المجانية تعرض إعلاناً واحداً أسفل الشاشة. وهو غير مخصص: بلا ملف تعريفي وبلا تتبع، ولا يُرسل معه أي شيء تسجله.'
+  },
 };
 
 String t(String key, String lang) {

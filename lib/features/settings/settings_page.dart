@@ -1,9 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n/strings.dart';
+import '../../core/monetize/billing.dart';
+import '../../core/monetize/paywall.dart';
 import '../../core/state/app_state.dart';
 import '../../data/app_spec.dart';
 import '../about/about_page.dart';
+import '../clinic/clinic_sheet_page.dart';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key, required this.state});
@@ -17,6 +20,36 @@ class SettingsPage extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
         children: [
+          ValueListenableBuilder<bool>(
+            valueListenable: Billing.isPro,
+            builder: (context, pro, _) => Card(
+              child: Column(
+                children: [
+                  ListTile(
+                    leading: const Icon(Icons.workspace_premium_outlined),
+                    title: Text(pro ? t('pro_active', lang) : t('pro_title', lang)),
+                    subtitle: Text(
+                        pro ? spec.proHeadline(lang) : t('pro_body', lang)),
+                    trailing: pro
+                        ? const Icon(Icons.check_circle_outline)
+                        : const Icon(Icons.chevron_right),
+                    onTap: pro ? null : () => showPaywall(context, lang: lang),
+                  ),
+                  ListTile(
+                    leading: const Icon(Icons.assignment_outlined),
+                    title: Text(t('sheet_title', lang)),
+                    subtitle: Text(t('sheet_tile_body', lang)),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                          builder: (_) => ClinicSheetPage(state: state)),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
           Card(
             child: Column(
               children: [
@@ -77,6 +110,10 @@ class SettingsPage extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           Text(t('offline_note', lang),
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodySmall),
+          const SizedBox(height: 6),
+          Text(t('ads_note', lang),
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodySmall),
         ],

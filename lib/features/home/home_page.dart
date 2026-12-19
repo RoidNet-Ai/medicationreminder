@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n/digits.dart';
+import '../../core/monetize/ad_banner.dart';
 import '../../core/l10n/strings.dart';
 import '../../core/state/app_state.dart';
 import '../../core/widgets/widgets.dart';
@@ -39,6 +40,10 @@ class HomePage extends StatelessWidget {
           ),
         ],
       ),
+      // The one banner in the app: pinned under the content, outside the
+      // scroll, and zero height until an ad actually loads, so it never
+      // reserves a grey box or shifts the screen.
+      bottomNavigationBar: const AdBanner(),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [

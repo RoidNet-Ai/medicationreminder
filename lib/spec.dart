@@ -143,6 +143,12 @@ class AppSpec {
     this.foodTitleAr = '',
     this.hasSound = false,
     this.hasMedicines = false,
+    this.proHeadlineEn = '',
+    this.proHeadlineAr = '',
+    this.proBenefitsEn = const [],
+    this.proBenefitsAr = const [],
+    this.sheetIntroEn = '',
+    this.sheetIntroAr = '',
   });
 
   final String id;
@@ -172,6 +178,16 @@ class AppSpec {
   final bool hasSound;
   final bool hasMedicines;
 
+  /// What Pro is for this app, in this app's own terms, and the one line the
+  /// appointment sheet opens with. Both come from the spec, so the paywall and
+  /// the sheet say something true about this app rather than a shared slogan.
+  final String proHeadlineEn;
+  final String proHeadlineAr;
+  final List<String> proBenefitsEn;
+  final List<String> proBenefitsAr;
+  final String sheetIntroEn;
+  final String sheetIntroAr;
+
   String foodTitle(String lang) => lang == 'ar' ? foodTitleAr : foodTitleEn;
 
   String name(String lang) => lang == 'ar' ? nameAr : nameEn;
@@ -179,6 +195,10 @@ class AppSpec {
   String intro(String lang) => lang == 'ar' ? introAr : introEn;
   String disclaimer(String lang) => lang == 'ar' ? disclaimerAr : disclaimerEn;
   String reportTitle(String lang) => lang == 'ar' ? reportTitleAr : reportTitleEn;
+  String proHeadline(String lang) => lang == 'ar' ? proHeadlineAr : proHeadlineEn;
+  List<String> proBenefits(String lang) =>
+      lang == 'ar' ? proBenefitsAr : proBenefitsEn;
+  String sheetIntro(String lang) => lang == 'ar' ? sheetIntroAr : sheetIntroEn;
 
   int get stepCount => weeks.fold(0, (sum, week) => sum + week.steps.length);
   int get itemCount => sections.fold(0, (sum, section) => sum + section.items.length);
