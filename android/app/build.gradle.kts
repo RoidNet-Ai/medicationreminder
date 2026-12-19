@@ -24,7 +24,7 @@ val hasReleaseKey = keystorePropertiesFile.exists() &&
 val admobAppId: String =
     (System.getenv("ADMOB_APP_ID_ANDROID")
         ?: (project.findProperty("ADMOB_APP_ID_ANDROID") as String?)
-        ?: "ca-app-pub-3940256099942544~3347511713")
+        ?: "")
 
 android {
     namespace = "com.roidnet.medicationreminder"

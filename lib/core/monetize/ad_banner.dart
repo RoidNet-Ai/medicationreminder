@@ -46,7 +46,7 @@ class _AdBannerState extends State<AdBanner> {
     final ad = BannerAd(
       size: AdSize.banner,
       adUnitId: AdConfig.bannerUnitId,
-      request: AdRequest(nonPersonalizedAds: AdConfig.nonPersonalized),
+      request: AdRequest(nonPersonalizedAds: true),
       listener: BannerAdListener(
         onAdLoaded: (_) {
           if (!mounted) return;
