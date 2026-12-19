@@ -5,7 +5,8 @@ Copy is final for both stores. Nothing here is uploaded: the repo only holds the
 ## English
 
 - App name (23 chars): Med Reminder & Pill Log
-- Subtitle / short description (71 chars): Dose schedule, missed-dose rules and a log you can hand to your doctor.
+- App Store subtitle (22 chars): Doses, rules and a log
+- Play short description (71 chars): Dose schedule, missed-dose rules and a log you can hand to your doctor.
 - Keywords: medication reminder, pill reminder, medication tracker, dose log, pill alarm, medicine reminder
 
 Full description:
@@ -16,7 +17,7 @@ Add each medicine once: name, strength, times, and whether it is taken with food
 
 For every medicine you store the missed-dose rule your pharmacist gave you, so a late night is not a guess. The guide covers the practical questions: what to do about a double dose, which side effects are worth writing down, how to handle fasting, travel across time zones, surgery and pregnancy, and what a caregiver should watch.
 
-Everything stays on your phone. There is no account, no cloud, no analytics and no advertising, and the app works with no connection.
+Everything stays on your phone. There is no account and no cloud: everything you log stays on the phone, and the app works with no connection. The app carries one non-personalised banner ad, and the lifetime purchase removes it.
 
 English and Arabic, with full right-to-left layout.
 
@@ -25,7 +26,8 @@ This app is a reminder and a record. It is not a medical device, it does not set
 ## Arabic
 
 - App name (25 chars): تذكير الدواء وسجل الجرعات
-- Subtitle / short description (56 chars): جدول الجرعات وقواعد الجرعة الفائتة وسجل تعرضه على طبيبك.
+- App Store subtitle (17 chars): جرعات وقواعد وسجل
+- Play short description (56 chars): جدول الجرعات وقواعد الجرعة الفائتة وسجل تعرضه على طبيبك.
 - Keywords: تذكير الدواء, تذكير الحبوب, سجل الأدوية, منبه الدواء, جدول الجرعات
 
 Full description:
@@ -36,7 +38,7 @@ Full description:
 
 لكل دواء تحفظ القاعدة التي أعطاك إياها الصيدلي عن الجرعة الفائتة، حتى لا يتحول تأخر المساء إلى تخمين. ويشرح الدليل المسائل العملية: ماذا تفعل عند الجرعة المزدوجة، وأي الأعراض الجانبية يستحق التدوين، وكيف تتعامل مع الصيام والسفر بين المناطق الزمنية والجراحة والحمل، وما يجب أن يراقبه من يساعدك.
 
-كل شيء يبقى على هاتفك. لا حساب ولا سحابة ولا تحليلات، ويعمل دون اتصال. النسخة المجانية تعرض إعلاناً واحداً غير مخصص، وبرو تزيله.
+كل شيء يبقى على هاتفك. لا حساب ولا سحابة ولا تحليلات، ويعمل دون اتصال. يحمل التطبيق إعلاناً واحداً غير مخصص، والشراء لمرة واحدة يزيله.
 
 بالعربية والإنجليزية مع دعم كامل للاتجاه من اليمين إلى اليسار.
 
