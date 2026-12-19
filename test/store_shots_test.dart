@@ -47,10 +47,10 @@ Map<String, Object?> _entry(String date, String medicine, int taken, int missed,
 /// row for a day, no key), which is what every existing user's stored history
 /// looks like after the migration.
 Map<String, Object?> _dose(String date, String medicine, String clock) => {
-      'date': '${date}T${clock}:12.000',
+      'date': '${date}T$clock:12.000',
       'values': {
         'medicine': medicine,
-        'dose': '${clock}|${medicine.trim().toLowerCase()}',
+        'dose': '$clock|${medicine.trim().toLowerCase()}',
         'taken': 1,
         'missed': 0,
       },
