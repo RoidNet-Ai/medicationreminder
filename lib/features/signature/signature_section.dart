@@ -46,7 +46,10 @@ class _SignatureSectionState extends State<SignatureSection> {
             entry.date.year == today.year &&
             entry.date.month == today.month &&
             entry.date.day == today.day)
-        .toList();
+        // A day's timeline reads in clock order. The record arrives newest
+        // first, which is right for a log and wrong for a rail.
+        .toList()
+      ..sort((a, b) => a.date.compareTo(b.date));
     final taken = todays.fold<int>(
         0, (sum, entry) => sum + ((entry.values['taken'] as num?)?.toInt() ?? 0));
     final missed = todays.fold<int>(
