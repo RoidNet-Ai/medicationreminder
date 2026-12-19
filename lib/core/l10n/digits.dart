@@ -15,3 +15,10 @@ String lat(Object value) {
 
 String latDate(DateTime date) =>
     '${lat(date.year)}-${lat(date.month.toString().padLeft(2, '0'))}-${lat(date.day.toString().padLeft(2, '0'))}';
+
+/// A percentage as one left-to-right run. In a right-to-left line "2%" is
+/// reordered so the sign lands on the wrong side of the number; the isolate
+/// keeps it reading as it was written. Same for a signed or currency figure.
+String ltrRun(String text) => '\u2066$text\u2069';
+
+String percentLabel(num value) => ltrRun('${lat(value)}%');

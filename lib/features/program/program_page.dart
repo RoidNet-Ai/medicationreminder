@@ -34,7 +34,7 @@ class ProgramPage extends StatelessWidget {
                           style: Theme.of(context).textTheme.titleMedium,
                         ),
                       ),
-                      Pill('${lat((total == 0 ? 0 : done * 100 ~/ total))}%'),
+                      Pill(percentLabel(total == 0 ? 0 : done * 100 ~/ total)),
                     ],
                   ),
                   const SizedBox(height: 12),

@@ -4,7 +4,7 @@ Medication reminder and dose log: schedules, missed-dose rules, side-effect note
 
 - Package: `com.roidnet.medicationreminder`
 - Name: Med Reminder & Pill Log / تذكير الدواء وسجل الجرعات
-- Content: 60 guide entries in English and Arabic, 9 sections, 0 programme weeks, 5 log fields.
+- Content: 70 guide entries in English and Arabic, 11 sections, 0 programme weeks, 5 log fields.
 - Languages: English and Arabic, full RTL, Latin digits.
 - Storage: on device only (shared_preferences). No account, no network calls, no analytics, no ads.
 
@@ -25,6 +25,19 @@ flutter test
 - FDA: Think it through, managing benefits and risks of medicines: https://www.fda.gov/drugs/resources-you-drugs/think-it-through-managing-benefits-and-risks-medicines
 - WHO: Adherence to long-term therapies: https://www.who.int/chp/knowledge/publications/adherence_report/en/
 - MHRA Yellow Card: report a side effect: https://yellowcard.mhra.gov.uk/
+
+## The dose rail and the reminder check
+
+- A dose on today's rail can be logged where it is: tap the row for Taken and
+  Skipped, or tap the tick to record Taken in one tap. The entry carries the
+  dose's own key (`HH:mm|medicine`), so the row that answers it is the row it
+  was written for, not whichever entry landed nearest in time.
+- Tapping a dose reminder opens that dose, not the home screen.
+- `Reminder check` (the alarm icon on the medicines screen) reads back the
+  alarms the operating system is holding, shows whether notifications are
+  allowed, and sends one real reminder a minute from now so the person can see
+  it arrive. It cannot prove delivery by itself: only the person holding the
+  phone can, which is why the page asks them and records the answer.
 
 ## Status
 

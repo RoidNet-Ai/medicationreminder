@@ -114,4 +114,71 @@ void main() {
     expect(rail.length, 1);
     expect(rail.single.status, DoseStatus.missed);
   });
+
+  test('a dose logged from the rail answers its own dose, not the nearest one', () {
+    final now = DateTime(2026, 5, 4, 22, 0);
+    final medicines = [
+      const Medicine(name: 'Metformin', rule: '', times: ['08:00', '20:00']),
+    ];
+    // Logged at 19:55 with the 20:00 key. The 08:00 dose is an hour and
+    // fifty-five minutes away from that entry, so a nearest-match rule would
+    // have been ambiguous; the key makes it exact.
+    final entries = [
+      LogEntry(
+        date: DateTime(2026, 5, 4, 19, 55),
+        values: {
+          'taken': 1,
+          'missed': 0,
+          'medicine': 'Metformin',
+          'dose': doseKey('Metformin', '20:00'),
+        },
+      ),
+    ];
+    final rail = buildRail(medicines: medicines, entries: entries, now: now);
+    final morning = rail.firstWhere((row) => row.clock == '08:00');
+    final evening = rail.firstWhere((row) => row.clock == '20:00');
+    expect(morning.status, DoseStatus.missed);
+    expect(evening.status, DoseStatus.taken);
+    expect(evening.logged, isTrue);
+  });
+
+  test('two medicines at the same time keep their own doses apart', () {
+    final now = DateTime(2026, 5, 4, 14, 0);
+    final medicines = [
+      const Medicine(name: 'Metformin', rule: '', times: ['08:00']),
+      const Medicine(name: 'Aspirin', rule: '', times: ['08:00']),
+    ];
+    final entries = [
+      LogEntry(
+        date: DateTime(2026, 5, 4, 8, 2),
+        values: {
+          'taken': 1,
+          'missed': 0,
+          'medicine': 'Metformin',
+          'dose': doseKey('Metformin', '08:00'),
+        },
+      ),
+    ];
+    final rail = buildRail(medicines: medicines, entries: entries, now: now);
+    expect(rail.length, 2);
+    expect(rail.firstWhere((row) => row.medicine == 'Metformin').status,
+        DoseStatus.taken);
+    expect(rail.firstWhere((row) => row.medicine == 'Aspirin').status,
+        DoseStatus.missed);
+  });
+
+  test('an entry written before doses had a key still answers the nearest dose', () {
+    final now = DateTime(2026, 5, 4, 14, 0);
+    final medicines = [
+      const Medicine(name: 'Metformin', rule: '', times: ['08:00']),
+    ];
+    final entries = [
+      LogEntry(
+        date: DateTime(2026, 5, 4, 8, 20),
+        values: const {'taken': 1, 'missed': 0, 'medicine': 'metformin'},
+      ),
+    ];
+    final rail = buildRail(medicines: medicines, entries: entries, now: now);
+    expect(rail.single.status, DoseStatus.taken);
+  });
 }
