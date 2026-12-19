@@ -61,26 +61,105 @@ String doseKey(String medicine, String clock) =>
 /// rail would call a dose missed at the same minute the notification fired.
 const Duration doseGrace = Duration(minutes: 30);
 
+/// How far an entry with no dose key can sit from a planned dose and still be
+/// taken to answer it. Ninety minutes covers a dose taken late after a meal; a
+/// wider window starts borrowing a dose the entry may not belong to.
+const Duration defaultMatchWindow = Duration(minutes: 90);
+
+/// The entries that answer the planned doses of one medicine on one day.
+class DayDoseMatch {
+  const DayDoseMatch({required this.answered, required this.used});
+
+  /// The entry that answers each dose, keyed by [doseKey].
+  final Map<String, LogEntry> answered;
+
+  /// The entries that answered a dose. Anything else on the day is left over.
+  final Set<LogEntry> used;
+}
+
+/// Matches one medicine's planned doses on one day to the entries that answer
+/// them.
+///
+/// An entry that carries the dose key answers that dose exactly. An entry with
+/// no key - written before doses carried one, or typed into the log form, which
+/// has never written a key - answers the nearest planned dose of the same
+/// medicine inside [matchWindow]. That is the only thing the app can honestly
+/// infer about it, and it is what the rail, the week tab and the report all
+/// have to agree on: one rule, in one place, so a dose cannot be taken on the
+/// rail and invisible in the report.
+///
+/// One entry answers one dose, and an entry that answers no dose inside the
+/// window is left over rather than forced onto a dose it may not belong to.
+DayDoseMatch matchDayDoses({
+  required Medicine medicine,
+  required Iterable<LogEntry> entries,
+  required DateTime day,
+  Duration matchWindow = defaultMatchWindow,
+}) {
+  final answered = <String, LogEntry>{};
+  final used = <LogEntry>{};
+  final planned = <(int, int)>[];
+  for (final raw in medicine.times) {
+    final parsed = parseClock(raw);
+    if (parsed != null) planned.add(parsed);
+  }
+  planned.sort((a, b) => (a.$1 * 60 + a.$2).compareTo(b.$1 * 60 + b.$2));
+  if (planned.isEmpty) return DayDoseMatch(answered: answered, used: used);
+
+  final wanted = medicine.name.trim().toLowerCase();
+  final mine = entries
+      .where((entry) =>
+          _sameDay(entry.date, day) &&
+          _nameOf(entry).trim().toLowerCase() == wanted)
+      .toList()
+    ..sort((a, b) => a.date.compareTo(b.date));
+
+  for (final time in planned) {
+    final clock = formatClock(time.$1, time.$2);
+    final key = doseKey(medicine.name, clock);
+    LogEntry? match;
+    for (final entry in mine) {
+      if (used.contains(entry)) continue;
+      if ((entry.values['dose'] as String?) == key) {
+        match = entry;
+        break;
+      }
+    }
+    if (match == null) {
+      final due = DateTime(day.year, day.month, day.day, time.$1, time.$2);
+      var best = matchWindow;
+      for (final entry in mine) {
+        if (used.contains(entry)) continue;
+        if ((entry.values['dose'] as String?) != null) continue;
+        final gap = entry.date.difference(due).abs();
+        if (gap <= best) {
+          best = gap;
+          match = entry;
+        }
+      }
+    }
+    if (match != null) {
+      used.add(match);
+      answered[key] = match;
+    }
+  }
+  return DayDoseMatch(answered: answered, used: used);
+}
+
 /// Builds the day's rail from the reminder times and today's entries.
 ///
-/// An entry that names its dose answers that dose exactly. An entry written
-/// before doses carried a key, or typed by hand, still answers the nearest
-/// planned dose of the same medicine inside [matchWindow], so an older log is
-/// not thrown away. An entry that matches nothing is still shown, so the rail
-/// never hides a dose the person actually logged.
+/// A dose is answered by the entry [matchDayDoses] gives it, so the rail and the
+/// week tab can never disagree about which dose an entry is. An entry that
+/// matches no planned dose is still shown, so the rail never hides a dose the
+/// person actually logged.
 List<RailDose> buildRail({
   required List<Medicine> medicines,
   required List<LogEntry> entries,
   required DateTime now,
-  Duration matchWindow = const Duration(minutes: 90),
+  Duration matchWindow = defaultMatchWindow,
 }) {
   final today = DateTime(now.year, now.month, now.day);
-  final todays = entries
-      .where((entry) =>
-          entry.date.year == today.year &&
-          entry.date.month == today.month &&
-          entry.date.day == today.day)
-      .toList()
+  final todays = entries.where((entry) => _sameDay(entry.date, today)).toList()
     ..sort((a, b) => a.date.compareTo(b.date));
 
   final rows = <RailDose>[];
@@ -95,44 +174,26 @@ List<RailDose> buildRail({
     plannedTimes.sort((a, b) => (a.$1 * 60 + a.$2).compareTo(b.$1 * 60 + b.$2));
     if (plannedTimes.isEmpty) continue;
 
-    final mine = todays
-        .where((entry) =>
-            _nameOf(entry).toLowerCase() == medicine.name.toLowerCase())
-        .toList();
+    final match = matchDayDoses(
+      medicine: medicine,
+      entries: todays,
+      day: today,
+      matchWindow: matchWindow,
+    );
+    consumed.addAll(match.used);
 
     for (final time in plannedTimes) {
       final due = DateTime(today.year, today.month, today.day, time.$1, time.$2);
       final clock = formatClock(time.$1, time.$2);
-      final wanted = doseKey(medicine.name, clock);
-      LogEntry? match;
-      for (final entry in mine) {
-        if (consumed.contains(entry)) continue;
-        if ((entry.values['dose'] as String?) == wanted) {
-          match = entry;
-          break;
-        }
-      }
-      if (match == null) {
-        var best = matchWindow;
-        for (final entry in mine) {
-          if (consumed.contains(entry)) continue;
-          if ((entry.values['dose'] as String?) != null) continue;
-          final gap = entry.date.difference(due).abs();
-          if (gap <= best) {
-            best = gap;
-            match = entry;
-          }
-        }
-      }
-      if (match != null) consumed.add(match);
+      final entry = match.answered[doseKey(medicine.name, clock)];
       rows.add(RailDose(
         hour: time.$1,
         minute: time.$2,
         medicine: medicine.name,
-        status: _statusOf(match, due, now),
+        status: _statusOf(entry, due, now),
         rule: medicine.rule,
         planned: true,
-        entry: match,
+        entry: entry,
       ));
     }
   }
@@ -157,6 +218,79 @@ List<RailDose> buildRail({
   });
   return rows;
 }
+
+/// Gives every entry that has no dose key the dose it already answers, so the
+/// log stops being ambiguous: the guess is made once and written down, and a
+/// dose the person logged cannot drift away from its entry when the screen is
+/// rebuilt.
+///
+/// Only a dose inside [matchWindow] is written. An entry that fits no planned
+/// dose keeps its empty key rather than borrowing a dose it may not belong to -
+/// nothing is invented, and such an entry is still counted by the week and the
+/// report under its own medicine.
+({List<LogEntry> entries, int changed}) withDoseKeys({
+  required List<Medicine> medicines,
+  required List<LogEntry> entries,
+  Duration matchWindow = defaultMatchWindow,
+}) {
+  final byDay = <String, List<LogEntry>>{};
+  for (final entry in entries) {
+    byDay.putIfAbsent(_dayKey(entry.date), () => <LogEntry>[]).add(entry);
+  }
+  final keys = <LogEntry, String>{};
+  for (final medicine in medicines) {
+    if (medicine.times.isEmpty) continue;
+    for (final dayEntries in byDay.values) {
+      final day = DateTime(
+        dayEntries.first.date.year,
+        dayEntries.first.date.month,
+        dayEntries.first.date.day,
+      );
+      final match = matchDayDoses(
+        medicine: medicine,
+        entries: dayEntries,
+        day: day,
+        matchWindow: matchWindow,
+      );
+      match.answered.forEach((key, entry) {
+        if ((entry.values['dose'] as String?) == null) keys[entry] = key;
+      });
+    }
+  }
+  if (keys.isEmpty) return (entries: entries, changed: 0);
+  var changed = 0;
+  final out = <LogEntry>[];
+  for (final entry in entries) {
+    final key = keys[entry];
+    if (key == null) {
+      out.add(entry);
+      continue;
+    }
+    out.add(entry.copyWithDose(key));
+    changed++;
+  }
+  return (entries: out, changed: changed);
+}
+
+/// The dose-key backfill as the app runs it on launch: writes down the dose each
+/// stored entry already answers, saves once, and reports how many entries
+/// changed. A second launch finds nothing to do.
+Future<int> backfillDoseKeys({
+  required AppState state,
+  required List<Medicine> medicines,
+}) async {
+  if (state.entries.isEmpty || medicines.isEmpty) return 0;
+  final result = withDoseKeys(medicines: medicines, entries: state.entries);
+  if (result.changed == 0) return 0;
+  await state.replaceEntries(result.entries);
+  return result.changed;
+}
+
+bool _sameDay(DateTime a, DateTime b) =>
+    a.year == b.year && a.month == b.month && a.day == b.day;
+
+String _dayKey(DateTime date) =>
+    DateTime(date.year, date.month, date.day).toIso8601String();
 
 DoseStatus _statusOf(LogEntry? entry, DateTime due, DateTime now) {
   if (entry != null) {

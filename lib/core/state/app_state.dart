@@ -19,6 +19,14 @@ class LogEntry {
         'note': note,
       };
 
+  /// A copy of this entry that names the dose it answers, with every other
+  /// value, the note and the time kept as they were.
+  LogEntry copyWithDose(String key) => LogEntry(
+        date: date,
+        values: {...values, 'dose': key},
+        note: note,
+      );
+
   static LogEntry fromJson(Map<String, Object?> json) => LogEntry(
         date: DateTime.parse(json['date'] as String),
         values: Map<String, Object?>.from(json['values'] as Map? ?? const {}),
@@ -122,6 +130,15 @@ class AppState extends ChangeNotifier {
 
   Future<void> addEntry(LogEntry entry) async {
     _entries = [entry, ..._entries]..sort((a, b) => b.date.compareTo(a.date));
+    await _persistEntries();
+    notifyListeners();
+  }
+
+  /// Replaces the whole log in one save. Used when a migration rewrites stored
+  /// entries - the dose-key backfill - so the rewrite lands once rather than
+  /// entry by entry.
+  Future<void> replaceEntries(List<LogEntry> entries) async {
+    _entries = [...entries]..sort((a, b) => b.date.compareTo(a.date));
     await _persistEntries();
     notifyListeners();
   }

@@ -16,7 +16,7 @@ flutter analyze
 flutter test
 ```
 
-`test/owner_rules_guard_test.dart` is the fleet guard. `test/adherence_test.dart` holds the dose arithmetic behind the week and the report; `test/day_bar_test.dart` checks the day bars actually paint, and `test/date_format_test.dart` checks dates are written out rather than printed from the stored string. `test/content_test.dart` fails when a section or entry is thin, when Arabic is missing, or when the sources and disclaimer are not there.
+`test/owner_rules_guard_test.dart` is the fleet guard. `test/adherence_test.dart` holds the dose arithmetic behind the week and the report; `test/pre_update_log_test.dart` builds entries in the shape the log form and every version before 2026-12-19 wrote - medicine, taken, missed, no dose key - and fails if one of them stops being counted or starts being named as a dose with no record; `test/day_bar_test.dart` checks the day bars actually paint, and `test/date_format_test.dart` checks dates are written out rather than printed from the stored string. `test/content_test.dart` fails when a section or entry is thin, when Arabic is missing, or when the sources and disclaimer are not there.
 
 ## Sources
 

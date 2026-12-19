@@ -58,7 +58,13 @@ class MedicineAdherence {
   final int taken;
   final int missed;
 
-  int get unrecorded => due - taken - missed;
+  /// Doses due with nothing against them. A medicine whose times were removed
+  /// or edited can carry entries with no due dose left, so this never reads
+  /// below zero.
+  int get unrecorded {
+    final count = due - taken - missed;
+    return count < 0 ? 0 : count;
+  }
 }
 
 class DayAdherence {
@@ -76,6 +82,13 @@ class DayAdherence {
 }
 
 /// Builds the summary over the last [days] days, today included.
+///
+/// Every planned dose is counted once, and the entry that answers it is the one
+/// [matchDayDoses] gives it - the same rule the rail uses. An entry with no dose
+/// key is therefore counted, not skipped: a history written before doses carried
+/// a key, and every entry typed into the log form, answers the dose nearest it.
+/// Entries the schedule has no dose for are still counted under their own
+/// medicine, so a dose a person recorded cannot disappear from their report.
 AdherenceSummary buildAdherence({
   required List<Medicine> medicines,
   required List<LogEntry> entries,
@@ -84,38 +97,56 @@ AdherenceSummary buildAdherence({
 }) {
   final today = DateTime(now.year, now.month, now.day);
   final start = today.subtract(Duration(days: days - 1));
+  final byDay = _entriesByDay(entries);
 
-  // Doses the schedule asked for, by medicine and by day.
+  // Doses the schedule asked for, and the entries that answer them.
   final dueByMedicine = <String, int>{};
   final dueByDay = <String, int>{};
+  final takenByMedicine = <String, int>{};
+  final missedByMedicine = <String, int>{};
+  final takenByDay = <String, int>{};
+  final missedByDay = <String, int>{};
+  final answered = <LogEntry>{};
+
   for (final medicine in medicines) {
     final times = medicine.times.length;
     if (times == 0) continue;
     for (var i = 0; i < days; i++) {
       final day = start.add(Duration(days: i));
+      final key = day.toIso8601String();
       dueByMedicine[medicine.name] = (dueByMedicine[medicine.name] ?? 0) + times;
-      dueByDay[day.toIso8601String()] = (dueByDay[day.toIso8601String()] ?? 0) + times;
+      dueByDay[key] = (dueByDay[key] ?? 0) + times;
+      final match = matchDayDoses(
+        medicine: medicine,
+        entries: byDay[key] ?? const [],
+        day: day,
+      );
+      answered.addAll(match.used);
+      for (final entry in match.answered.values) {
+        if (_taken(entry)) {
+          takenByMedicine[medicine.name] = (takenByMedicine[medicine.name] ?? 0) + 1;
+          takenByDay[key] = (takenByDay[key] ?? 0) + 1;
+        } else if (_missed(entry)) {
+          missedByMedicine[medicine.name] = (missedByMedicine[medicine.name] ?? 0) + 1;
+          missedByDay[key] = (missedByDay[key] ?? 0) + 1;
+        }
+      }
     }
   }
 
-  final takenByMedicine = <String, int>{};
-  final missedByMedicine = <String, int>{};
-  final takenByDay = <String, int>{};
-  final missedByDay = <String, int>{};
-
+  // Entries no planned dose answers: a medicine with no times set, a dose logged
+  // twice, a time that has been edited since. Each is still a dose the person
+  // recorded, so it is counted under the medicine it names.
   for (final entry in entries) {
-    final dose = entry.values['dose'] as String?;
-    if (dose == null) continue;
+    if (answered.contains(entry)) continue;
     final day = DateTime(entry.date.year, entry.date.month, entry.date.day);
     if (day.isBefore(start) || day.isAfter(today)) continue;
     final key = day.toIso8601String();
     final name = (entry.values['medicine'] as String?) ?? '';
-    final taken = ((entry.values['taken'] as num?)?.toInt() ?? 0) > 0;
-    final missed = ((entry.values['missed'] as num?)?.toInt() ?? 0) > 0;
-    if (taken) {
+    if (_taken(entry)) {
       takenByMedicine[name] = (takenByMedicine[name] ?? 0) + 1;
       takenByDay[key] = (takenByDay[key] ?? 0) + 1;
-    } else if (missed) {
+    } else if (_missed(entry)) {
       missedByMedicine[name] = (missedByMedicine[name] ?? 0) + 1;
       missedByDay[key] = (missedByDay[key] ?? 0) + 1;
     }
@@ -173,6 +204,10 @@ MedicineAdherence? mostSkipped(AdherenceSummary summary) {
 
 /// The doses that carry no record, named so the person can go and fix them.
 /// Only days that are already past count: today's later doses are not missing.
+///
+/// A dose an entry answers is answered whether that entry carries a dose key or
+/// not, so a history written before doses carried one is not offered back to the
+/// person as work to redo.
 List<String> unrecordedDoses({
   required List<Medicine> medicines,
   required List<LogEntry> entries,
@@ -181,18 +216,19 @@ List<String> unrecordedDoses({
 }) {
   final today = DateTime(now.year, now.month, now.day);
   final start = today.subtract(Duration(days: days - 1));
-  final answered = <String>{};
-  for (final entry in entries) {
-    final dose = entry.values['dose'] as String?;
-    if (dose == null) continue;
-    final day = DateTime(entry.date.year, entry.date.month, entry.date.day);
-    answered.add('${day.toIso8601String()}|$dose');
-  }
+  final byDay = _entriesByDay(entries);
   final out = <String>[];
   for (var i = 0; i < days; i++) {
     final day = start.add(Duration(days: i));
+    final key = day.toIso8601String();
     final isToday = day == today;
     for (final medicine in medicines) {
+      if (medicine.times.isEmpty) continue;
+      final match = matchDayDoses(
+        medicine: medicine,
+        entries: byDay[key] ?? const [],
+        day: day,
+      );
       for (final raw in medicine.times) {
         final parsed = parseClock(raw);
         if (parsed == null) continue;
@@ -201,11 +237,27 @@ List<String> unrecordedDoses({
           final dueAt = DateTime(day.year, day.month, day.day, parsed.$1, parsed.$2);
           if (now.isBefore(dueAt.add(doseGrace))) continue;
         }
-        final key = '${day.toIso8601String()}|${doseKey(medicine.name, clock)}';
-        if (answered.contains(key)) continue;
-        out.add('${day.toIso8601String()}|$clock|${medicine.name}');
+        if (match.answered.containsKey(doseKey(medicine.name, clock))) continue;
+        out.add('$key|$clock|${medicine.name}');
       }
     }
+  }
+  return out;
+}
+
+bool _taken(LogEntry entry) =>
+    ((entry.values['taken'] as num?)?.toInt() ?? 0) > 0;
+
+bool _missed(LogEntry entry) =>
+    ((entry.values['missed'] as num?)?.toInt() ?? 0) > 0;
+
+/// The window's entries by day, so each medicine-day is matched against its own
+/// day rather than the whole log.
+Map<String, List<LogEntry>> _entriesByDay(Iterable<LogEntry> entries) {
+  final out = <String, List<LogEntry>>{};
+  for (final entry in entries) {
+    final day = DateTime(entry.date.year, entry.date.month, entry.date.day);
+    out.putIfAbsent(day.toIso8601String(), () => <LogEntry>[]).add(entry);
   }
   return out;
 }
