@@ -47,6 +47,21 @@ void main() {
             'false declaration: $bare');
   });
 
+  test('the store page copy has both languages in one file', () {
+    final file = File('docs/store-copy.md');
+    expect(file.existsSync(), isTrue,
+        reason: 'the store page reads docs/store-copy.md from the repo');
+    final text = file.readAsStringSync();
+    expect(text.contains('## English'), isTrue);
+    expect(text.contains('## Arabic'), isTrue);
+    final arabic = RegExp(r'[؀-ۿ]').allMatches(text).length;
+    expect(arabic, greaterThan(600),
+        reason: 'the Arabic listing must be real text, not a heading; found '
+            '$arabic Arabic characters');
+    expect(text.contains('Contains ads: yes'), isTrue,
+        reason: 'the page and the code must agree that the app shows ads');
+  });
+
   test('a paid person stays unlocked with no store and no network', () async {
     SharedPreferences.setMockInitialValues({'pro_entitlement': true});
     await Billing.start();
