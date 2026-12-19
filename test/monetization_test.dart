@@ -5,6 +5,60 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:medicationreminder/core/monetize/ad_config.dart';
 import 'package:medicationreminder/core/monetize/billing.dart';
 
+/// Code only: line and block comments blanked, string literals masked, and the
+/// line count kept so an offence reports the line a person can open. ad_config
+/// documents the rule with the words "AdRequest() is a personalised request",
+/// and a scan over raw text reads that sentence as an offence.
+List<String> codeLines(String source) {
+  final out = <String>[];
+  var inBlock = false;
+  for (final raw in source.split('\n')) {
+    final line = StringBuffer();
+    var i = 0;
+    while (i < raw.length) {
+      if (inBlock) {
+        final end = raw.indexOf('*/', i);
+        if (end < 0) {
+          i = raw.length;
+        } else {
+          inBlock = false;
+          i = end + 2;
+        }
+        continue;
+      }
+      if (raw.startsWith('/*', i)) {
+        inBlock = true;
+        i += 2;
+        continue;
+      }
+      if (raw.startsWith('//', i)) break;
+      final ch = raw[i];
+      if (ch == "'" || ch == '"') {
+        line.write(ch);
+        i++;
+        while (i < raw.length) {
+          final c = raw[i];
+          line.write(c);
+          i++;
+          if (c == '\\') {
+            if (i < raw.length) {
+              line.write(raw[i]);
+              i++;
+            }
+          } else if (c == ch) {
+            break;
+          }
+        }
+        continue;
+      }
+      line.write(ch);
+      i++;
+    }
+    out.add(line.toString());
+  }
+  return out;
+}
+
 /// The fail-closed contract: a build with no ids runs the free app, requests no
 /// ad and offers nothing to buy, and the ad request can never be personalised.
 void main() {
@@ -36,7 +90,7 @@ void main() {
     final bare = <String>[];
     for (final entity in Directory('lib').listSync(recursive: true)) {
       if (entity is! File || !entity.path.endsWith('.dart')) continue;
-      final lines = entity.readAsLinesSync();
+      final lines = codeLines(entity.readAsStringSync());
       for (var i = 0; i < lines.length; i++) {
         if (!lines[i].contains('AdRequest(')) continue;
         if (!lines[i].contains('nonPersonalizedAds')) bare.add('${entity.path}:${i + 1}');
