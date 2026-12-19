@@ -2,16 +2,33 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n/digits.dart';
 import '../../core/state/app_state.dart';
+import '../medicines/medicine_store.dart';
 
 /// Today's dose timeline: the day as a rail, with every recorded dose on it.
 /// This screen exists only in this app.
-class SignatureSection extends StatelessWidget {
+class SignatureSection extends StatefulWidget {
   const SignatureSection({super.key, required this.state});
 
   final AppState state;
 
   @override
+  State<SignatureSection> createState() => _SignatureSectionState();
+}
+
+class _SignatureSectionState extends State<SignatureSection> {
+  final MedicineStore _store = MedicineStore();
+
+  @override
+  void initState() {
+    super.initState();
+    _store.load().then((_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final state = widget.state;
     final lang = state.lang;
     final today = DateTime.now();
     final todays = (state.showExample
@@ -121,6 +138,30 @@ class SignatureSection extends StatelessWidget {
                               '${lang == 'ar' ? 'فائتة' : 'missed'} ${lat((entry.values['missed'] as num?)?.toInt() ?? 0)}',
                           style: Theme.of(context).textTheme.bodySmall,
                         ),
+                        if (((entry.values['medicine'] as String?) ?? '').isNotEmpty)
+                          Text(
+                            entry.values['medicine'] as String,
+                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                ),
+                          ),
+                        // The rule for this medicine, at the only moment it is
+                        // useful: when the dose has actually been missed.
+                        if (((entry.values['missed'] as num?)?.toInt() ?? 0) > 0 &&
+                            _store.ruleFor((entry.values['medicine'] as String?) ?? '') != null)
+                          Container(
+                            margin: const EdgeInsets.only(top: 4),
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(8),
+                              color: scheme.errorContainer.withValues(alpha: 0.35),
+                            ),
+                            child: Text(
+                              (lang == 'ar' ? 'قاعدة هذا الدواء: ' : 'This medicine\'s rule: ') +
+                                  _store.ruleFor((entry.values['medicine'] as String?) ?? '')!,
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ),
+                          ),
                       ],
                     ),
                   ),

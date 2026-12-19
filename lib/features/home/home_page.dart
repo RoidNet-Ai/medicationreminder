@@ -12,6 +12,8 @@ import '../log/log_page.dart';
 import '../program/program_page.dart';
 import '../report/report_page.dart';
 import '../settings/settings_page.dart';
+import '../medicines/medicine_store.dart';
+import '../medicines/medicines_page.dart';
 import '../signature/signature_section.dart';
 
 class HomePage extends StatelessWidget {
@@ -153,6 +155,25 @@ class HomePage extends StatelessWidget {
                     MaterialPageRoute(builder: (_) => GuidePage(state: state)),
                   ),
                 ),
+                if (spec.hasMedicines)
+                  ListTile(
+                    leading: const Icon(Icons.medication_outlined),
+                    title: Text(lang == 'ar' ? 'أدويتي وقواعدها' : 'My medicines and their rules'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () async {
+                      final store = MedicineStore();
+                      await store.load();
+                      if (!context.mounted) return;
+                      await Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => MedicinesPage(
+                            store: store,
+                            arabic: lang == 'ar',
+                          ),
+                        ),
+                      );
+                    },
+                  ),
                 if (spec.foods.isNotEmpty)
                   ListTile(
                     leading: const Icon(Icons.local_dining_outlined),

@@ -14,6 +14,7 @@ const AppSpec spec = AppSpec(
   introAr: 'أضف كل دواء مرة واحدة، واعرف ما هو مستحق اليوم، واحفظ سجلاً بالجرعات تعرضه على الطبيب أو الصيدلي. كل شيء يبقى على هذا الهاتف.',
   hasSignature: true,
   hasSound: false,
+  hasMedicines: true,
   signatureTitleEn: 'Today\'s dose timeline',
   signatureTitleAr: 'الخط الزمني لجرعات اليوم',
   reportTitleEn: 'Dose summary',
@@ -524,6 +525,12 @@ const AppSpec spec = AppSpec(
   weeks: [
   ],
   logFields: [
+    LogField(
+      key: 'medicine',
+      labelEn: 'Which medicine',
+      labelAr: 'أي دواء',
+      kind: FieldKind.text,
+    ),
     LogField(
       key: 'taken',
       labelEn: 'Doses taken today',

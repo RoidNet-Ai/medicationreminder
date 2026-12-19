@@ -164,6 +164,13 @@ class AppState extends ChangeNotifier {
       'missed': [0, 1, 0],
       'systolic': [134, 128, 131],
       'diastolic': [85, 82, 80],
+      'pulse': [72, 74, 70],
+      // A second reading sits a minute after the first, so the sample has to
+      // be a real pair. Without this the example averages a real systolic with
+      // a placeholder and shows a number nobody would believe.
+      'systolic2': [131, 126, 129],
+      'diastolic2': [83, 80, 79],
+      'pulse2': [70, 72, 71],
       'pain_before': [5, 4, 4],
       'pain_after': [3, 3, 2],
       'mood': [7, 6, 8],
@@ -181,7 +188,9 @@ class AppState extends ChangeNotifier {
       case FieldKind.scale:
         return [4, 3, 5][index % 3];
       case FieldKind.number:
-        return [3, 2, 4][index % 3];
+        // A number field gets a value inside its own range, not a placeholder
+        // that reads as a measurement of something else.
+        return ((field.min + field.max) / 2).round();
       case FieldKind.text:
         return 'Example';
       case FieldKind.choice:

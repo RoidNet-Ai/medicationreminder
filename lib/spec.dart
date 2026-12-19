@@ -142,6 +142,7 @@ class AppSpec {
     this.foodTitleEn = '',
     this.foodTitleAr = '',
     this.hasSound = false,
+    this.hasMedicines = false,
   });
 
   final String id;
@@ -169,6 +170,7 @@ class AppSpec {
   final String foodTitleEn;
   final String foodTitleAr;
   final bool hasSound;
+  final bool hasMedicines;
 
   String foodTitle(String lang) => lang == 'ar' ? foodTitleAr : foodTitleEn;
 
