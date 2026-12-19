@@ -106,7 +106,7 @@ AdherenceSummary buildAdherence({
   final missedByMedicine = <String, int>{};
   final takenByDay = <String, int>{};
   final missedByDay = <String, int>{};
-  final answered = <LogEntry>{};
+  final seen = <LogEntry>{};
 
   for (final medicine in medicines) {
     final times = medicine.times.length;
@@ -121,12 +121,12 @@ AdherenceSummary buildAdherence({
         entries: byDay[key] ?? const [],
         day: day,
       );
-      answered.addAll(match.used);
-      for (final entry in match.answered.values) {
-        if (_taken(entry)) {
+      seen.addAll(match.seen);
+      for (final answer in [...match.answered.values, ...match.loose]) {
+        if (answer.taken) {
           takenByMedicine[medicine.name] = (takenByMedicine[medicine.name] ?? 0) + 1;
           takenByDay[key] = (takenByDay[key] ?? 0) + 1;
-        } else if (_missed(entry)) {
+        } else if (answer.missed) {
           missedByMedicine[medicine.name] = (missedByMedicine[medicine.name] ?? 0) + 1;
           missedByDay[key] = (missedByDay[key] ?? 0) + 1;
         }
@@ -134,19 +134,20 @@ AdherenceSummary buildAdherence({
     }
   }
 
-  // Entries no planned dose answers: a medicine with no times set, a dose logged
-  // twice, a time that has been edited since. Each is still a dose the person
-  // recorded, so it is counted under the medicine it names.
+  // Entries no medicine-day above accounted for: a medicine with no times set,
+  // or a name no medicine carries any more. Each dose such an entry claims is
+  // still a dose the person recorded, so it is counted under the name it gives.
   for (final entry in entries) {
-    if (answered.contains(entry)) continue;
+    if (seen.contains(entry)) continue;
     final day = DateTime(entry.date.year, entry.date.month, entry.date.day);
     if (day.isBefore(start) || day.isAfter(today)) continue;
     final key = day.toIso8601String();
     final name = (entry.values['medicine'] as String?) ?? '';
-    if (_taken(entry)) {
+    for (var unit = _taken(entry); unit > 0; unit--) {
       takenByMedicine[name] = (takenByMedicine[name] ?? 0) + 1;
       takenByDay[key] = (takenByDay[key] ?? 0) + 1;
-    } else if (_missed(entry)) {
+    }
+    for (var unit = _missed(entry); unit > 0; unit--) {
       missedByMedicine[name] = (missedByMedicine[name] ?? 0) + 1;
       missedByDay[key] = (missedByDay[key] ?? 0) + 1;
     }
@@ -245,11 +246,16 @@ List<String> unrecordedDoses({
   return out;
 }
 
-bool _taken(LogEntry entry) =>
-    ((entry.values['taken'] as num?)?.toInt() ?? 0) > 0;
+/// How many doses an entry claims, as the log form's count fields record them.
+int _taken(LogEntry entry) {
+  final value = (entry.values['taken'] as num?)?.toInt() ?? 0;
+  return value < 0 ? 0 : value;
+}
 
-bool _missed(LogEntry entry) =>
-    ((entry.values['missed'] as num?)?.toInt() ?? 0) > 0;
+int _missed(LogEntry entry) {
+  final value = (entry.values['missed'] as num?)?.toInt() ?? 0;
+  return value < 0 ? 0 : value;
+}
 
 /// The window's entries by day, so each medicine-day is matched against its own
 /// day rather than the whole log.

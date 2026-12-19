@@ -66,15 +66,51 @@ const Duration doseGrace = Duration(minutes: 30);
 /// wider window starts borrowing a dose the entry may not belong to.
 const Duration defaultMatchWindow = Duration(minutes: 90);
 
+/// One dose's answer: the entry it came from, and whether that dose was taken or
+/// skipped.
+class DoseAnswer {
+  const DoseAnswer({
+    required this.entry,
+    required this.taken,
+    required this.missed,
+  });
+
+  final LogEntry entry;
+  final bool taken;
+  final bool missed;
+}
+
 /// The entries that answer the planned doses of one medicine on one day.
 class DayDoseMatch {
-  const DayDoseMatch({required this.answered, required this.used});
+  const DayDoseMatch({
+    required this.answered,
+    required this.loose,
+    required this.seen,
+  });
 
-  /// The entry that answers each dose, keyed by [doseKey].
-  final Map<String, LogEntry> answered;
+  /// The answer to each planned dose, keyed by [doseKey].
+  final Map<String, DoseAnswer> answered;
 
-  /// The entries that answered a dose. Anything else on the day is left over.
-  final Set<LogEntry> used;
+  /// Doses an entry claims that no planned dose was left to take. A person who
+  /// logs three doses on a two-dose day took three; the third is counted, it
+  /// just has no place on the schedule to sit.
+  final List<DoseAnswer> loose;
+
+  /// Every entry this medicine-day considered, so a caller can tell an entry it
+  /// has already accounted for from one it has not.
+  final Set<LogEntry> seen;
+}
+
+/// How many doses one entry speaks for, how many are still unspent, and how many
+/// have already answered a dose.
+class _Claim {
+  _Claim(this.takenLeft, this.missedLeft);
+
+  int takenLeft;
+  int missedLeft;
+  int placed = 0;
+
+  int get left => takenLeft + missedLeft;
 }
 
 /// Matches one medicine's planned doses on one day to the entries that answer
@@ -88,24 +124,23 @@ class DayDoseMatch {
 /// have to agree on: one rule, in one place, so a dose cannot be taken on the
 /// rail and invisible in the report.
 ///
-/// One entry answers one dose, and an entry that answers no dose inside the
-/// window is left over rather than forced onto a dose it may not belong to.
+/// One entry can speak for more than one dose, because the log form asked for a
+/// count - "doses taken today" - not for a dose. That count is the person's own
+/// statement about the day, so an entry claiming two doses answers two of that
+/// medicine's doses, nearest the entry's own time first. What the app places is
+/// the number the person gave; it never claims to know the clock time of a dose
+/// beyond the one nearest the entry.
+///
+/// An entry that claims nothing answers no dose, and its doses fall to the time
+/// of day as before.
 DayDoseMatch matchDayDoses({
   required Medicine medicine,
   required Iterable<LogEntry> entries,
   required DateTime day,
   Duration matchWindow = defaultMatchWindow,
 }) {
-  final answered = <String, LogEntry>{};
-  final used = <LogEntry>{};
-  final planned = <(int, int)>[];
-  for (final raw in medicine.times) {
-    final parsed = parseClock(raw);
-    if (parsed != null) planned.add(parsed);
-  }
-  planned.sort((a, b) => (a.$1 * 60 + a.$2).compareTo(b.$1 * 60 + b.$2));
-  if (planned.isEmpty) return DayDoseMatch(answered: answered, used: used);
-
+  final answered = <String, DoseAnswer>{};
+  final loose = <DoseAnswer>[];
   final wanted = medicine.name.trim().toLowerCase();
   final mine = entries
       .where((entry) =>
@@ -113,37 +148,119 @@ DayDoseMatch matchDayDoses({
           _nameOf(entry).trim().toLowerCase() == wanted)
       .toList()
     ..sort((a, b) => a.date.compareTo(b.date));
+  final seen = mine.toSet();
+  final claim = <LogEntry, _Claim>{
+    for (final entry in mine)
+      entry: _Claim(_count(entry, 'taken'), _count(entry, 'missed')),
+  };
 
+  final planned = <(int, int)>[];
+  for (final raw in medicine.times) {
+    final parsed = parseClock(raw);
+    if (parsed != null) planned.add(parsed);
+  }
+  planned.sort((a, b) => (a.$1 * 60 + a.$2).compareTo(b.$1 * 60 + b.$2));
+
+  if (planned.isEmpty) {
+    for (final entry in mine) {
+      _drain(claim[entry]!, entry, loose);
+    }
+    return DayDoseMatch(answered: answered, loose: loose, seen: seen);
+  }
+
+  DateTime dueAt((int, int) time) =>
+      DateTime(day.year, day.month, day.day, time.$1, time.$2);
+
+  DoseAnswer take(LogEntry entry) {
+    final units = claim[entry]!;
+    units.placed++;
+    if (units.takenLeft > 0) {
+      units.takenLeft--;
+      return DoseAnswer(entry: entry, taken: true, missed: false);
+    }
+    units.missedLeft--;
+    return DoseAnswer(entry: entry, taken: false, missed: true);
+  }
+
+  // A key answers its own dose, before any entry without one is considered.
   for (final time in planned) {
     final clock = formatClock(time.$1, time.$2);
     final key = doseKey(medicine.name, clock);
-    LogEntry? match;
     for (final entry in mine) {
-      if (used.contains(entry)) continue;
+      if (claim[entry]!.left == 0) continue;
       if ((entry.values['dose'] as String?) == key) {
-        match = entry;
+        answered[key] = take(entry);
         break;
       }
     }
-    if (match == null) {
-      final due = DateTime(day.year, day.month, day.day, time.$1, time.$2);
-      var best = matchWindow;
-      for (final entry in mine) {
-        if (used.contains(entry)) continue;
-        if ((entry.values['dose'] as String?) != null) continue;
-        final gap = entry.date.difference(due).abs();
-        if (gap <= best) {
-          best = gap;
-          match = entry;
-        }
+  }
+
+  // Then an entry without a key, if it sits close enough to the dose to be
+  // evidence for it.
+  for (final time in planned) {
+    final clock = formatClock(time.$1, time.$2);
+    final key = doseKey(medicine.name, clock);
+    if (answered.containsKey(key)) continue;
+    final due = dueAt(time);
+    var best = matchWindow;
+    LogEntry? pick;
+    for (final entry in mine) {
+      if (claim[entry]!.left == 0) continue;
+      if ((entry.values['dose'] as String?) != null) continue;
+      final gap = entry.date.difference(due).abs();
+      if (gap <= best) {
+        best = gap;
+        pick = entry;
       }
     }
-    if (match != null) {
-      used.add(match);
-      answered[key] = match;
-    }
+    if (pick != null) answered[key] = take(pick);
   }
-  return DayDoseMatch(answered: answered, used: used);
+
+  // Finally an entry that claims more doses than the window could place answers
+  // the ones left, nearest its own time first: the count is the person's, the
+  // clock time is not. An entry that has placed nothing yet is not used here - a
+  // claim of one dose is evidence for a dose near its time, not for one eleven
+  // hours away - so its doses stay with the clock.
+  for (final time in planned) {
+    final clock = formatClock(time.$1, time.$2);
+    final key = doseKey(medicine.name, clock);
+    if (answered.containsKey(key)) continue;
+    final due = dueAt(time);
+    Duration? best;
+    LogEntry? pick;
+    for (final entry in mine) {
+      if (claim[entry]!.left == 0) continue;
+      if (claim[entry]!.placed == 0) continue;
+      final gap = entry.date.difference(due).abs();
+      if (best == null || gap < best) {
+        best = gap;
+        pick = entry;
+      }
+    }
+    if (pick != null) answered[key] = take(pick);
+  }
+
+  for (final entry in mine) {
+    _drain(claim[entry]!, entry, loose);
+  }
+  return DayDoseMatch(answered: answered, loose: loose, seen: seen);
+}
+
+void _drain(_Claim units, LogEntry entry, List<DoseAnswer> into) {
+  while (units.left > 0) {
+    final taken = units.takenLeft > 0;
+    if (taken) {
+      units.takenLeft--;
+    } else {
+      units.missedLeft--;
+    }
+    into.add(DoseAnswer(entry: entry, taken: taken, missed: !taken));
+  }
+}
+
+int _count(LogEntry entry, String key) {
+  final value = (entry.values[key] as num?)?.toInt() ?? 0;
+  return value < 0 ? 0 : value;
 }
 
 /// Builds the day's rail from the reminder times and today's entries.
@@ -180,20 +297,22 @@ List<RailDose> buildRail({
       day: today,
       matchWindow: matchWindow,
     );
-    consumed.addAll(match.used);
+    consumed.addAll(match.answered.values.map((answer) => answer.entry));
 
     for (final time in plannedTimes) {
       final due = DateTime(today.year, today.month, today.day, time.$1, time.$2);
       final clock = formatClock(time.$1, time.$2);
-      final entry = match.answered[doseKey(medicine.name, clock)];
+      final answer = match.answered[doseKey(medicine.name, clock)];
       rows.add(RailDose(
         hour: time.$1,
         minute: time.$2,
         medicine: medicine.name,
-        status: _statusOf(entry, due, now),
+        status: answer == null
+            ? _statusOf(null, due, now)
+            : (answer.taken ? DoseStatus.taken : DoseStatus.missed),
         rule: medicine.rule,
         planned: true,
-        entry: entry,
+        entry: answer?.entry,
       ));
     }
   }
@@ -252,8 +371,10 @@ List<RailDose> buildRail({
         day: day,
         matchWindow: matchWindow,
       );
-      match.answered.forEach((key, entry) {
-        if ((entry.values['dose'] as String?) == null) keys[entry] = key;
+      match.answered.forEach((key, answer) {
+        if ((answer.entry.values['dose'] as String?) == null) {
+          keys[answer.entry] = key;
+        }
       });
     }
   }

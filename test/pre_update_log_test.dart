@@ -140,10 +140,150 @@ void main() {
         days: 7,
       );
       final row = summary.perMedicine.firstWhere((item) => item.name == 'Ibuprofen');
-      expect(row.taken, 1);
+      // Two doses, as the entry says, and no due dose to place them on.
+      expect(row.taken, 2);
       expect(row.due, 0);
       // A medicine with no times cannot have an unrecorded dose.
       expect(row.unrecorded, 0);
+    });
+  });
+
+  group('the log form asked for a count, not a dose', () {
+    final now = DateTime(2026, 12, 19, 21, 0);
+
+    test('an entry saying two doses were taken answers both of that day\'s doses', () {
+      // The commonest shape of stored history: one entry a day, "taken: 2", for
+      // a medicine that is due twice.
+      final entries = [
+        for (final day in [19, 18, 17])
+          typed(DateTime(2026, 12, day, 9, 0), 'Metformin', taken: 2),
+      ];
+      final summary = buildAdherence(
+        medicines: const [metformin],
+        entries: entries,
+        now: now,
+        days: 7,
+      );
+      expect(summary.due, 14);
+      expect(summary.taken, 6);
+      expect(summary.missed, 0);
+      expect(summary.unrecorded, 8);
+      final row = summary.perMedicine.firstWhere((item) => item.name == 'Metformin');
+      expect(row.taken, 6);
+      // The count and the named doses agree: the three logged days are not
+      // offered back as work to do.
+      final missing = unrecordedDoses(
+        medicines: const [metformin],
+        entries: entries,
+        now: now,
+        days: 7,
+      );
+      expect(missing.length, 8);
+      expect(missing.where((dose) => dose.contains('2026-12-19T00:00:00.000')), isEmpty);
+      expect(missing.where((dose) => dose.contains('2026-12-18T00:00:00.000')), isEmpty);
+    });
+
+    test('one claimed dose answers one dose, and the other stays with the clock', () {
+      final entries = [typed(DateTime(2026, 12, 19, 9, 0), 'Metformin', taken: 1)];
+      final summary = buildAdherence(
+        medicines: const [metformin],
+        entries: entries,
+        now: now,
+        days: 7,
+      );
+      expect(summary.taken, 1);
+      expect(summary.unrecorded, 13);
+      final missing = unrecordedDoses(
+        medicines: const [metformin],
+        entries: entries,
+        now: now,
+        days: 7,
+      );
+      // The evening dose is 11 hours from the entry: the window is not widened
+      // to claim it, so it is named as having no record.
+      expect(missing, contains('2026-12-19T00:00:00.000|20:00|Metformin'));
+      expect(missing, isNot(contains('2026-12-19T00:00:00.000|08:00|Metformin')));
+    });
+
+    test('a claim bigger than the day counts every dose without inventing one', () {
+      const once = Medicine(name: 'Ramipril', rule: '', times: ['08:00']);
+      final summary = buildAdherence(
+        medicines: const [once],
+        entries: [typed(DateTime(2026, 12, 19, 9, 0), 'Ramipril', taken: 3)],
+        now: now,
+        days: 1,
+      );
+      expect(summary.due, 1);
+      expect(summary.taken, 3);
+      expect(summary.unrecorded, 0);
+    });
+
+    test('one taken and one skipped in the same entry are both counted', () {
+      final entries = [
+        typed(DateTime(2026, 12, 19, 9, 0), 'Metformin', taken: 1, missed: 1),
+      ];
+      final summary = buildAdherence(
+        medicines: const [metformin],
+        entries: entries,
+        now: now,
+        days: 1,
+      );
+      expect(summary.due, 2);
+      expect(summary.taken, 1);
+      expect(summary.missed, 1);
+      expect(summary.unrecorded, 0);
+      expect(
+        unrecordedDoses(
+          medicines: const [metformin],
+          entries: entries,
+          now: now,
+          days: 1,
+        ),
+        isEmpty,
+      );
+    });
+
+
+    test('a count entry that fits no dose counts, and the dose stays named', () {
+      // Atorvastatin is due at 22:00; the person logged at 09:00. The count is
+      // theirs and is counted, and the app does not claim the 22:00 dose was the
+      // one taken - it says it cannot tell which. The named list can therefore
+      // hold more doses than the no-record count, which is the app admitting
+      // exactly that.
+      const nightly = Medicine(name: 'Atorvastatin', rule: '', times: ['22:00']);
+      final entries = [
+        for (final day in [19, 18])
+          typed(DateTime(2026, 12, day, 9, 0), 'Atorvastatin', taken: 1),
+      ];
+      final summary = buildAdherence(
+        medicines: const [nightly],
+        entries: entries,
+        now: now,
+        days: 7,
+      );
+      expect(summary.due, 7);
+      expect(summary.taken, 2);
+      expect(summary.unrecorded, 5);
+      final missing = unrecordedDoses(
+        medicines: const [nightly],
+        entries: entries,
+        now: now,
+        days: 7,
+      );
+      // Six past doses are named; tonight's 22:00 is not due yet at 21:00.
+      expect(missing.length, 6);
+      expect(missing, contains('2026-12-18T00:00:00.000|22:00|Atorvastatin'));
+      expect(missing, isNot(contains('2026-12-19T00:00:00.000|22:00|Atorvastatin')));
+    });
+
+    test('the rail marks both doses too, so the two screens agree', () {
+      final rail = buildRail(
+        medicines: const [metformin],
+        entries: [typed(DateTime(2026, 12, 19, 9, 0), 'Metformin', taken: 2)],
+        now: now,
+      );
+      expect(rail.length, 2);
+      expect(rail.every((row) => row.status == DoseStatus.taken), isTrue);
     });
   });
 
