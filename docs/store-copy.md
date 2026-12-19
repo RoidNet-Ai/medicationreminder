@@ -55,4 +55,8 @@ Full description:
 
 ## Store declarations
 
-Health apps declaration: this is a reminder and logging app, not a medical device, and it makes no diagnostic or treatment claim. Data safety: all data stays on device, nothing collected, nothing shared. Ads: one non-personalised banner, no tracking and no ATT prompt; one lifetime in-app purchase (Pro) removes it and adds the appointment sheet. Privacy policy required before upload.
+Health apps declaration: this is a reminder and logging app, not a medical device, and it makes no diagnostic or treatment claim. Data safety: all data stays on device; nothing collected, nothing shared.
+Contains ads: yes, one banner, non-personalised (no profile, no tracking).
+In-app purchases: yes, one lifetime product (Pro) that removes the ads and opens the appointment sheet.
+Tracking: no. ATT prompt: none, because nothing is tracked across apps or sites.
+Privacy policy required before upload.
