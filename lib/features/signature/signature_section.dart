@@ -52,9 +52,10 @@ class _SignatureSectionState extends State<SignatureSection> {
       ..sort((a, b) => a.date.compareTo(b.date));
     final taken = todays.fold<int>(
         0, (sum, entry) => sum + ((entry.values['taken'] as num?)?.toInt() ?? 0));
-    final missed = todays.fold<int>(
-        0, (sum, entry) => sum + ((entry.values['missed'] as num?)?.toInt() ?? 0));
-    final total = state.showExample ? todays.length : taken + missed;
+    // The counter counts the doses the rail shows. Counting taken + missed
+    // printed 0 of 1 beside two rows, because a dose that is not due yet is
+    // neither taken nor missed.
+    final total = todays.length;
     final scheme = Theme.of(context).colorScheme;
 
     return Column(
@@ -76,7 +77,7 @@ class _SignatureSectionState extends State<SignatureSection> {
         const SizedBox(height: 4),
         Text(
           lang == 'ar'
-              ? 'كل تسجيلة في سجل اليوم تظهر على الخط الزمني'
+              ? 'كل جرعة سجّلتها اليوم تظهر على الخط الزمني'
               : 'Every entry you log today appears on the rail',
           style: Theme.of(context).textTheme.bodySmall,
         ),

@@ -87,7 +87,7 @@ const AppSpec spec = AppSpec(
     Section(
       id: 'missed',
       titleEn: 'Missed doses and double doses',
-      titleAr: 'الجرعات الفائتة والجرعات المزدوجة',
+      titleAr: 'الجرعات الفائتة والمزدوجة',
       subtitleEn: '',
       subtitleAr: '',
       items: [
