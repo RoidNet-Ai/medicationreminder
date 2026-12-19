@@ -73,7 +73,13 @@ fallback that the test renderer does not have.
   heading in one language and in the gap above it in the other.
 - then the two captions
 - last: the bottom cut, per store and per language. The Play canvas is shorter
-  than the App Store one, so the same screen stops at a different row.
+  than the App Store one, so the same screen stops at a different row. Measure
+  it separately for Arabic: the Arabic page runs taller (medicine names and
+  paragraphs wrap to more lines), so its blocks sit lower in the capture and a
+  row measured on the English file lands inside a line of Arabic text. That is
+  exactly what happened here: the Arabic program frame first used the English
+  number and cut the closing paragraph in half. Find the blank band above the
+  block you are dropping, per language, and cut there.
 
 Current set (five frames per language; Play carries the same five):
 

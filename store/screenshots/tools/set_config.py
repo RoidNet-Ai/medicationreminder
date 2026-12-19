@@ -21,7 +21,7 @@ APP = {
     # Store art lives here, not in test/goldens: these are frames, not
     # regression goldens.
     "captures_dir": "store/captures",
-    "captures_commit": "36c8b9b",
+    "captures_commit": "ba5ff51",
 }
 
 # capture, offset, caption en, caption ar, bottom cut {store: (en, ar)}
@@ -31,20 +31,26 @@ APPLE = [
     ("home",    178, "The whole day's doses, and which ones are already taken",
                      "جرعات اليوم كاملة، وما أُخذ منها بالفعل",
                      {"apple": (2309, 2309), "play": (1800, 1800)}),
-    ("log",     178, "Every entry keeps the side effects and the notes with it",
+    ("log",     (178, 201), "Every entry keeps the side effects and the notes with it",
                      "كل تسجيل يحفظ الأعراض الجانبية والملاحظات معه",
-                     {"apple": (2331, 2367), "play": (1731, 1731)}),
+                     {"apple": (2341, 2367), "play": (1731, 1731)}),
     # Cut in the gap after the day-by-day card: the by-medicine list below it
-    # repeats rows the frame has no space for.
+    # repeats rows the frame has no space for. The Arabic page runs taller (the
+    # medicine cards wrap), so its gap sits ~85 rows higher than the English
+    # one: at the English number the cut landed inside the closing paragraph
+    # and sliced a line of text in half.
     ("program", 178, "Seven days of doses, counted the way they actually happened",
                      "سبعة أيام من الجرعات، محسوبة كما حدثت فعلًا",
-                     {"apple": (2336, 2360), "play": (1792, 1813)}),
+                     {"apple": (2303, 2255), "play": (1824, 1826)}),
     ("report",  178, "The whole fortnight on one page, ready to read out",
                      "أسبوعان كاملان في صفحة واحدة، جاهزة لتقرأها بصوت مسموع",
-                     {"apple": (2308, 2346), "play": (1806, 1863)}),
-    ("guide",   178, "The rules that matter when a dose slips",
+                     {"apple": (2317, 2294), "play": (1815, 1872)}),
+    # Opened in the gap under the search field and above the first entry: higher
+    # up, the field's own bottom border is sliced by the card top, and a sliced
+    # border reads as breakage. Checked by eye at three offsets before this one.
+    ("guide",   (380, 380), "The rules that matter when a dose slips",
                      "القواعد التي تهمّ عندما تفوتك جرعة",
-                     {"apple": (2322, 2322), "play": (1825, 1829)}),
+                     {"apple": (2514, 2514), "play": (1995, 1996)}),
 ]
 
 PLAY = APPLE[:5]
