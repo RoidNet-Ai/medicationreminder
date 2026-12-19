@@ -195,6 +195,10 @@ class _FieldInput extends StatelessWidget {
             ? value
             : (field.choices.isEmpty ? null : field.choices.first.value);
         return DropdownButtonFormField<String>(
+          // Without this the dropdown's own row cannot shrink: at 320 dp with
+          // the system text at 1.3 the label plus the arrow overflowed the
+          // field and drew the overflow stripes over the form.
+          isExpanded: true,
           initialValue: current as String?,
           decoration: InputDecoration(labelText: field.label(lang)),
           items: [

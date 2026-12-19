@@ -53,16 +53,33 @@ class SettingsPage extends StatelessWidget {
           Card(
             child: Column(
               children: [
-                ListTile(
-                  title: Text(t('app_language', lang)),
-                  subtitle: Text(lang == 'ar' ? t('arabic', lang) : t('english', lang)),
-                  trailing: SegmentedButton<String>(
-                    segments: [
-                      ButtonSegment(value: 'en', label: Text(t('english', lang))),
-                      ButtonSegment(value: 'ar', label: Text(t('arabic', lang))),
-                    ],
-                    selected: {lang},
-                    onSelectionChanged: (values) => state.setLocale(values.first),
+                // The language switch used to sit in a ListTile's trailing
+                // slot. On a 320 dp phone the two labels took the whole tile
+                // and the layout threw: the screen did not render at all. The
+                // switch now has the full width under its own label.
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(
+                      t('app_language', lang),
+                      style: Theme.of(context).textTheme.bodyLarge,
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: SegmentedButton<String>(
+                      showSelectedIcon: false,
+                      segments: [
+                        ButtonSegment(value: 'en', label: Text(t('english', lang))),
+                        ButtonSegment(value: 'ar', label: Text(t('arabic', lang))),
+                      ],
+                      selected: {lang},
+                      onSelectionChanged: (values) => state.setLocale(values.first),
+                    ),
                   ),
                 ),
                 ListTile(
