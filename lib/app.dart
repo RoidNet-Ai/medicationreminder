@@ -23,10 +23,14 @@ class AppRoot extends StatelessWidget {
           theme: buildTheme(spec),
           locale: locale,
           supportedLocales: const [Locale('en'), Locale('ar')],
-          localizationsDelegates: const [
-            GlobalMaterialLocalizations.delegate,
-            DefaultWidgetsLocalizations.delegate,
-          ],
+          // The plural delegate list, not a hand-picked pair: the pair named the
+          // material delegate and then the English-only widgets delegate, so the
+          // framework refused 'ar' with "this application's locale, ar, is not
+          // supported by all of its localization delegates". It throws on every
+          // Arabic boot and swallows the error, so the app still drew and every
+          // screenshot looked right. GlobalMaterialLocalizations.delegates
+          // carries the material, widgets and cupertino delegates together.
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
           builder: (context, child) {
             return Directionality(
               textDirection:
