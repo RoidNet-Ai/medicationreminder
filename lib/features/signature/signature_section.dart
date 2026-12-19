@@ -62,12 +62,7 @@ class _SignatureSectionState extends State<SignatureSection> {
       children: [
         Row(
           children: [
-            Expanded(
-              child: Text(
-                lang == 'ar' ? 'جرعات اليوم' : "Today's doses",
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-            ),
+            const Spacer(),
             // A slash between numbers reorders in a right-to-left line, so
             // Arabic gets the word.
             Text(
