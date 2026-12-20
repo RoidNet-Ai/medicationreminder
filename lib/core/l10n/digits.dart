@@ -44,5 +44,6 @@ String latDate(DateTime date) =>
 /// side of the number; the isolate keeps it reading as it was written.
 String ltrRun(String text) => '\u2066$text\u2069';
 
+// ---- kept from this app's own copy: declarations the engine does not have ----
 
 String percentLabel(num value) => ltrRun('${lat(value)}%');
