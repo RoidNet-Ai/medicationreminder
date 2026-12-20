@@ -14,67 +14,35 @@ String lat(Object value) {
 }
 
 const _monthsEn = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
 ];
 
 const _monthsShortEn = [
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'May',
-  'Jun',
-  'Jul',
-  'Aug',
-  'Sep',
-  'Oct',
-  'Nov',
-  'Dec',
+  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
 ];
 
 const _monthsAr = [
-  'يناير',
-  'فبراير',
-  'مارس',
-  'أبريل',
-  'مايو',
-  'يونيو',
-  'يوليو',
-  'أغسطس',
-  'سبتمبر',
-  'أكتوبر',
-  'نوفمبر',
-  'ديسمبر',
+  'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+  'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
 ];
 
-/// "20 December 2026" / "20 ديسمبر 2026".
-///
-/// The ISO form is the machine's date. On an Arabic page it reads as a defect
-/// even though the guard passes it - the digits are Latin in both languages, so
-/// nothing catches a date that was never translated.
+/// "18 December 2026" / "18 ديسمبر 2026". One date format for the whole app.
 String readableDate(DateTime date, String lang) =>
-    '${lat(date.day)} ${_months(lang)[date.month - 1]} ${lat(date.year)}';
+    '${lat(date.day)} ${(lang == 'ar' ? _monthsAr : _monthsEn)[date.month - 1]} ${lat(date.year)}';
 
-/// The same date, short enough for a row in a list: "20 Dec" / "20 ديسمبر".
+/// The same date short enough for a table column: "18 Dec" / "18 ديسمبر".
 String shortDate(DateTime date, String lang) =>
     '${lat(date.day)} ${(lang == 'ar' ? _monthsAr : _monthsShortEn)[date.month - 1]}';
 
-List<String> _months(String lang) => lang == 'ar' ? _monthsAr : _monthsEn;
+String latDate(DateTime date) =>
+    '${lat(date.year)}-${lat(date.month.toString().padLeft(2, '0'))}-${lat(date.day.toString().padLeft(2, '0'))}';
 
-/// A percentage as one left-to-right run. In a right-to-left line "2%" is
-/// reordered so the sign lands on the wrong side of the number; the isolate
-/// keeps it reading as it was written. Same for a signed or currency figure.
+/// A number that carries punctuation as one left-to-right run. In a
+/// right-to-left line "6.3 (2)" is reordered so the count lands on the wrong
+/// side of the number; the isolate keeps it reading as it was written.
 String ltrRun(String text) => '\u2066$text\u2069';
+
 
 String percentLabel(num value) => ltrRun('${lat(value)}%');
