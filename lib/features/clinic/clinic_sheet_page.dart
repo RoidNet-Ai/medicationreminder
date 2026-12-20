@@ -6,8 +6,8 @@ import '../../core/l10n/strings.dart';
 import '../../core/monetize/billing.dart';
 import '../../core/monetize/paywall.dart';
 import '../../core/state/app_state.dart';
+import '../../core/widgets/record_table.dart';
 import '../../data/app_spec.dart';
-import '../../spec.dart';
 import '../medicines/medicine_store.dart'; // MEDICINES
 
 /// The appointment sheet: the record gathered into one page a person can hand
@@ -23,6 +23,21 @@ class ClinicSheetPage extends StatefulWidget {
   @override
   State<ClinicSheetPage> createState() => _ClinicSheetPageState();
 }
+
+/// The medicine name is a column, not prose under the row: it is the first
+/// thing a doctor reads and the only field that says what the numbers are
+/// about. It is a free-text field, so it is named here - the table carries
+/// every column the app names, text or not.
+const _columns = <String>['medicine', 'taken', 'missed', 'side'];
+
+/// Short headings, two lines where a column would otherwise be too wide. The
+/// form has a whole row for a label; a column does not.
+const _short = <String, List<String>>{
+  'medicine': ['Medicine', 'الدواء'],
+  'taken': ['Taken', 'أُخذت'],
+  'missed': ['Missed', 'فائتة'],
+  'side': ['Side\neffects', 'أعراض\nجانبية'],
+};
 
 class _ClinicSheetPageState extends State<ClinicSheetPage> {
   final MedicineStore _medicines = MedicineStore(); // MEDICINES
@@ -47,8 +62,8 @@ class _ClinicSheetPageState extends State<ClinicSheetPage> {
       spec.name(lang),
       spec.sheetIntro(lang),
       '',
-      '${t('sheet_prepared', lang)}: ${readableDate(DateTime.now(), lang)}',
-      '${t('entries', lang)}: ${lat(entries.length)}',
+      '${t('sheet_prepared', lang)} ${readableDate(DateTime.now(), lang)}',
+      '${lat(entries.length)} ${t('entries', lang)}',
     ];
     if (spec.stepCount > 0) {
       lines.add('${t('your_progress', lang)}: '
@@ -68,19 +83,9 @@ class _ClinicSheetPageState extends State<ClinicSheetPage> {
     if (entries.isNotEmpty) {
       lines
         ..add('')
-        ..add(t('sheet_record', lang));
-      for (final entry in entries) {
-        final parts = <String>[readableDate(entry.date, lang)];
-        for (final field in spec.logFields) {
-          final value = entry.values[field.key];
-          if (value == null || '$value'.trim().isEmpty) continue;
-          parts.add('${field.label(lang)}: ${_value(field, value, lang)}');
-        }
-        if (entry.note.trim().isNotEmpty) {
-          parts.add('${t('notes', lang)}: ${entry.note.trim()}');
-        }
-        lines.add('- ${parts.join(' · ')}');
-      }
+        ..add(t('sheet_record', lang))
+        ..addAll(recordTableLines(entries, lang,
+            shortLabels: _short, columns: _columns));
     }
     if (spec.redFlags.isNotEmpty) {
       lines
@@ -95,17 +100,6 @@ class _ClinicSheetPageState extends State<ClinicSheetPage> {
       ..add(spec.disclaimer(lang))
       ..add('RoidNet · roidnet.com');
     return lines;
-  }
-
-  /// A stored value as it should read: numbers in Latin digits, a choice in the
-  /// language the person is reading, anything else as written.
-  String _value(LogField field, Object value, String lang) {
-    if (value is num) return lat(value);
-    final text = '$value';
-    for (final choice in field.choices) {
-      if (choice.value == text) return choice.label(lang);
-    }
-    return text;
   }
 
   @override
@@ -157,10 +151,72 @@ class _ClinicSheetPageState extends State<ClinicSheetPage> {
               Card(
                 child: Padding(
                   padding: const EdgeInsets.all(18),
-                  child: SelectableText(lines.join('\n'),
-                      style: const TextStyle(height: 1.6)),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(spec.name(lang),
+                          style: theme.textTheme.titleMedium),
+                      const SizedBox(height: 4),
+                      Text(
+                        '${t('sheet_prepared', lang)} ${readableDate(DateTime.now(), lang)}',
+                        style: theme.textTheme.bodySmall,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        '${lat(widget.state.entries.length)} ${t('entries', lang)}',
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                    ],
+                  ),
                 ),
               ),
+              if (spec.hasMedicines && _medicines.items.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(t('sheet_medicines', lang),
+                            style: theme.textTheme.titleSmall),
+                        const SizedBox(height: 6),
+                        for (final medicine in _medicines.items)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 4),
+                            child: Text(
+                              medicine.rule.isEmpty
+                                  ? medicine.name
+                                  : '${medicine.name} - ${medicine.rule}',
+                              style: const TextStyle(height: 1.4),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+              const SizedBox(height: 12),
+              if (widget.state.entries.isEmpty)
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Text(
+                      lang == 'ar'
+                          ? 'لا تسجيلات بعد. سجّل يوماً من شاشة السجل وسيظهر هنا كصف في الجدول.'
+                          : 'Nothing recorded yet. Log a day from the log screen and it appears here as a row in the table.',
+                      style: const TextStyle(height: 1.5),
+                    ),
+                  ),
+                )
+              else
+                RecordTable(
+                  entries: widget.state.entries,
+                  lang: lang,
+                  shortLabels: _short,
+                  columns: _columns,
+                  textColumnWidth: 96,
+                ),
               const SizedBox(height: 12),
               FilledButton.tonalIcon(
                 onPressed: () async {
