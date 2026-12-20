@@ -38,6 +38,23 @@ String countWithUnit(
   return '${_digits(n)} ${n.abs() == 1 ? singular : plural}';
 }
 
+/// The noun alone, for a phrase that already carries its own number and
+/// preposition: "9 من 36 خطوة". After من the dual is genitive, so the caller
+/// passes خطوتين rather than خطوتان.
+String arUnit(
+  int n, {
+  required String one,
+  required String two,
+  required String few,
+  required String many,
+}) {
+  final count = n.abs();
+  if (count == 1) return one;
+  if (count == 2) return two;
+  if (count >= 3 && count <= 10) return few;
+  return many;
+}
+
 String _digits(int n) => n.toString();
 
 /// Arabic ordinals for weeks and steps: الأسبوع الثالث, not الأسبوع 3. A number
