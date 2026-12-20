@@ -228,7 +228,7 @@ class HomePage extends StatelessWidget {
                   title: Text(section.title(lang)),
                   subtitle: Text(
                     section.subtitle(lang).isEmpty
-                        ? '${lat(section.items.length)} ${t('entries', lang)}'
+                        ? '${lat(section.items.length)} ${t('items', lang)}'
                         : section.subtitle(lang),
                   ),
                   trailing: const Icon(Icons.chevron_right),

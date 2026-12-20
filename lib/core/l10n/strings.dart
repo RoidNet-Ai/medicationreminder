@@ -50,6 +50,10 @@ const Map<String, Map<String, String>> uiStrings = {
   },
   'open_source': {'en': 'Open source', 'ar': 'افتح المصدر'},
   'entries': {'en': 'entries', 'ar': 'تسجيلات'},
+  // A section's rows are list items, not logged records. The two are different
+  // words in Arabic - تسجيلات for what the diary holds, عناصر for what a list
+  // holds - and a guide section is the second.
+  'items': {'en': 'items', 'ar': 'عناصر'},
   'completed': {'en': 'completed', 'ar': 'مكتمل'},
   'read_more': {'en': 'Read more', 'ar': 'اقرأ المزيد'},
   'read_less': {'en': 'Read less', 'ar': 'أقل'},
