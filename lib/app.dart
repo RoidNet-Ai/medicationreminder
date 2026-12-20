@@ -5,6 +5,8 @@ import 'core/state/app_state.dart';
 import 'data/app_spec.dart';
 import 'core/theme/app_theme.dart';
 import 'features/home/home_page.dart';
+import 'features/medicines/medicines_page.dart';
+import 'features/medicines/medicine_store.dart';
 
 class AppRoot extends StatelessWidget {
   const AppRoot({super.key, required this.state});
@@ -82,5 +84,20 @@ class _FirstRunGateState extends State<_FirstRunGate> {
   }
 
   @override
-  Widget build(BuildContext context) => HomePage(state: widget.state);
+  Widget build(BuildContext context) => HomePage(
+        state: widget.state,
+        openMedicines: (context) async {
+          final store = MedicineStore();
+          await store.load();
+          if (!context.mounted) return;
+          await Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (_) => MedicinesPage(
+                store: store,
+                arabic: widget.state.lang == 'ar',
+              ),
+            ),
+          );
+        },
+      );
 }
