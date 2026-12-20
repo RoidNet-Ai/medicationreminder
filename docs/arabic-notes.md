@@ -35,8 +35,9 @@ None left open. The reliever inhaler is بخاخ الإنقاذ, never المس�
 
 ## How much was looked at
 
-274 pairs were extracted and compared against their English, out of
-498 Arabic strings in this repo - about 55%. Everything outside the
-pair set was not read at all. Inside it, the strings in the sections above are
-the ones that failed a check; the rest passed a comparison against their
-English, which is not the same as a full review by a reader.
+274 pairs were extracted into the review set, out of 498 Arabic strings
+in this repo - about 55%. The pair set was checked by rule - garbled words,
+Latin letters inside Arabic, the same thing called two names - and every string
+that failed a check was read against its English before it changed; those are
+the ones in the sections above. The rest of the pair set, and every string
+outside it, was not read by a reader.
