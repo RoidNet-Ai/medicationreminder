@@ -99,6 +99,10 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
+          # Pinned, not floating: a stable release that changes the formatter turns
+          # this job red with no code change, and a gate that can go red because
+          # someone else shipped is a gate people learn to ignore.
+          flutter-version: '3.50.3'
           channel: 'stable'
           cache: true
 
