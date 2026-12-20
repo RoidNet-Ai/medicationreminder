@@ -19,7 +19,7 @@ const _genericKeys = {
   'sheet_tile_body', 'sheet_prepared', 'sheet_medicines', 'sheet_record',
   'sheet_ask', 'sheet_locked_title', 'sheet_locked_body', 'ads_note',
   'steps_word', 'pick_date', 'pick_date_f', 'example_clear_f', 'add_entry_f',
-  'read_more_f', 'share_report_f', 'open_source_f',
+  'read_more_f', 'share_report_f', 'open_source_f', 'items',
 };
 
 void main() {
