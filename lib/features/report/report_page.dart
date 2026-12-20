@@ -135,8 +135,8 @@ class _ReportPageState extends State<ReportPage> {
                           const SizedBox(height: 10),
                           Text(
                             ar
-                                ? 'الجرعة بلا سجل ليست فشلاً ولا نجاحاً: التطبيق لا يعرف.'
-                                : 'A dose with no record is neither a failure nor a success: the app does not know which it was.',
+                                ? 'المأخوذة والمتجاوزة محسوبتان على الجرعات المسجّلة. والجرعة بلا سجل ليست فشلاً ولا نجاحاً: التطبيق لا يعرف.'
+                                : 'Taken and skipped are counted against the doses logged. A dose with no record is neither a failure nor a success: the app does not know which it was.',
                             style: Theme.of(context).textTheme.bodySmall,
                           ),
                         ],
