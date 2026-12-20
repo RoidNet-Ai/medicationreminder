@@ -32,3 +32,11 @@ read".
 
 ## Open items
 None left open. The reliever inhaler is بخاخ الإنقاذ, never المسعف (a paramedic).
+
+## How much was looked at
+
+274 pairs were extracted and compared against their English, out of
+498 Arabic strings in this repo - about 55%. Everything outside the
+pair set was not read at all. Inside it, the strings in the sections above are
+the ones that failed a check; the rest passed a comparison against their
+English, which is not the same as a full review by a reader.
