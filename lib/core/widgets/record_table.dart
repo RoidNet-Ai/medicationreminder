@@ -252,9 +252,15 @@ class RecordTable extends StatelessWidget {
     if (numbers.isEmpty) return '';
     final mean = numbers.reduce((a, b) => a + b) / numbers.length;
     final rounded = (mean * 10).round() / 10;
-    return rounded == rounded.roundToDouble()
+    final text = rounded == rounded.roundToDouble()
         ? lat(rounded.toInt())
         : lat(rounded);
+    // A mean over two rows printed beside a mean over five is the same defect
+    // as "3 of 4" with an uncounted four: the number has a denominator and the
+    // sheet does not say it. The count rides with the number, and a full column
+    // stays clean.
+    if (numbers.length >= entries.length) return text;
+    return ltrRun('$text (${lat(numbers.length)})');
   }
 
   /// The sentence under the table names the columns it is about.

@@ -35,7 +35,7 @@ const _columns = <String>['medicine', 'taken', 'missed', 'side'];
 const _short = <String, List<String>>{
   'medicine': ['Medicine', 'الدواء'],
   'taken': ['Taken', 'أُخذت'],
-  'missed': ['Missed', 'فائتة'],
+  'missed': ['Missed', 'فاتت'],
   'side': ['Side\neffects', 'أعراض\nجانبية'],
 };
 
