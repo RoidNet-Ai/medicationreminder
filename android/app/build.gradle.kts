@@ -47,7 +47,7 @@ if (admobAppId.isEmpty()) {
 
 android {
     namespace = "com.roidnet.medicationreminder"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
