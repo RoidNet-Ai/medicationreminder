@@ -62,3 +62,11 @@ Contains ads: yes, one banner, non-personalised (no profile, no tracking).
 In-app purchases: yes, one lifetime product (Pro) that removes the ads and opens the appointment sheet.
 Tracking: no. ATT prompt: none, because nothing is tracked across apps or sites.
 Privacy policy required before upload.
+
+## App Store: promotional text
+
+### Promotional text (limit 170, changeable without a new build)
+
+    EN  What is due today, what you took, and the missed-dose rule your pharmacist gave you, in one honest log.
+    AR  ما يحين اليوم، وما أخذته، وقاعدة الجرعة الفائتة من صيدليك، في سجل واحد صادق.
+
