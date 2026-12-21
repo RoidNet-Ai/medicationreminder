@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'ad_config.dart';
 import 'ads_init.dart';
 import 'billing.dart';
+import '../state/capture.dart';
 
 /// The one banner in the app, pinned under the home screen.
 ///
@@ -24,6 +25,8 @@ class _AdBannerState extends State<AdBanner> {
   @override
   void initState() {
     super.initState();
+    // A capture draws no ad, and asks the SDK for none.
+    if (captureMode) return;
     AdsInit.ready.addListener(_onChange);
     Billing.isPro.addListener(_onChange);
     _load();
@@ -68,6 +71,7 @@ class _AdBannerState extends State<AdBanner> {
 
   @override
   Widget build(BuildContext context) {
+    if (captureMode) return const SizedBox.shrink();
     final ad = _ad;
     if (ad == null || !_loaded || Billing.isPro.value) {
       return const SizedBox.shrink();
