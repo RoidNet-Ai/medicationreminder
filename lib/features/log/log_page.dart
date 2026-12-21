@@ -59,7 +59,7 @@ class _LogPageState extends State<LogPage> {
     final lang = widget.state.lang;
     final entries = widget.state.entries;
     return Scaffold(
-      appBar: AppBar(title: Text(t('log', lang))),
+      appBar: AppBar(title: Text(t('log', lang), maxLines: 2, overflow: TextOverflow.ellipsis)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
         children: [
@@ -105,8 +105,8 @@ class _LogPageState extends State<LogPage> {
               padding: const EdgeInsets.only(bottom: 8),
               child: Card(
                 child: ListTile(
-                  title: Text(readableDate(entries[i].date, lang)),
-                  subtitle: Text(_describe(entries[i], lang)),
+                  title: Text(readableDate(entries[i].date, lang), maxLines: 2, overflow: TextOverflow.ellipsis),
+                  subtitle: Text(_describe(entries[i], lang), maxLines: 2, overflow: TextOverflow.ellipsis),
                   trailing: TextButton(
                     onPressed: () => widget.state.removeEntry(i),
                     child: Text(t('delete', lang)),

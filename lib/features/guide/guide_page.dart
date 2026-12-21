@@ -29,7 +29,7 @@ class _GuidePageState extends State<GuidePage> {
                 item.title(lang).toLowerCase().contains(_query.toLowerCase())))
         .toList();
     return Scaffold(
-      appBar: AppBar(title: Text(t('guide', lang))),
+      appBar: AppBar(title: Text(t('guide', lang), maxLines: 2, overflow: TextOverflow.ellipsis)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
@@ -75,7 +75,7 @@ class SectionPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final lang = state.lang;
     return Scaffold(
-      appBar: AppBar(title: Text(section.title(lang))),
+      appBar: AppBar(title: Text(section.title(lang), maxLines: 2, overflow: TextOverflow.ellipsis)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
         children: [

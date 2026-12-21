@@ -149,7 +149,7 @@ class _SessionPlayerState extends State<SessionPlayer> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(_ar ? 'الجلسة' : 'Session'),
+        title: Text(_ar ? 'الجلسة' : 'Session', maxLines: 2, overflow: TextOverflow.ellipsis),
         leading: IconButton(
           icon: const Icon(Icons.close),
           tooltip: _ar ? 'إغلاق' : 'Close',

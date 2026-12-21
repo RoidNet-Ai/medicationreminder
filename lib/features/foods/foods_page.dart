@@ -78,7 +78,7 @@ class _FoodsPageState extends State<FoodsPage> {
     }).toList();
 
     return Scaffold(
-      appBar: AppBar(title: Text(spec.foodTitle(lang))),
+      appBar: AppBar(title: Text(spec.foodTitle(lang), maxLines: 2, overflow: TextOverflow.ellipsis)),
       body: Column(
         children: [
           Padding(

@@ -178,7 +178,7 @@ class _MedicinesPageState extends State<MedicinesPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(_ar ? 'أدويتي' : 'My medicines'),
+        title: Text(_ar ? 'أدويتي' : 'My medicines', maxLines: 2, overflow: TextOverflow.ellipsis),
         actions: [
           IconButton(
             tooltip: _ar ? 'فحص التذكيرات' : 'Reminder check',
@@ -217,7 +217,7 @@ class _MedicinesPageState extends State<MedicinesPage> {
                 SwitchListTile(
                   value: remindersOn,
                   onChanged: _busy ? null : _toggle,
-                  title: Text(_ar ? 'تذكير الجرعات' : 'Dose reminders'),
+                  title: Text(_ar ? 'تذكير الجرعات' : 'Dose reminders', maxLines: 2, overflow: TextOverflow.ellipsis),
                   subtitle: Text(_ar
                       ? 'إشعار من الهاتف في كل وقت تختاره، يعمل والتطبيق مغلق وبعد إعادة التشغيل.'
                       : 'A notification from the phone at every time you set, with the app closed and after a restart.'),

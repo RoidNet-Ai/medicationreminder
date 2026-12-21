@@ -51,7 +51,7 @@ class _ProgramPageState extends State<ProgramPage> {
     );
 
     return Scaffold(
-      appBar: AppBar(title: Text(ar ? 'هذا الأسبوع' : 'This week')),
+      appBar: AppBar(title: Text(ar ? 'هذا الأسبوع' : 'This week', maxLines: 2, overflow: TextOverflow.ellipsis)),
       body: !_loaded
           ? const Center(child: CircularProgressIndicator())
           : ListView(

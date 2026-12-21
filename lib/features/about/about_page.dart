@@ -15,7 +15,7 @@ class AboutPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final lang = state.lang;
     return Scaffold(
-      appBar: AppBar(title: Text(t('about', lang))),
+      appBar: AppBar(title: Text(t('about', lang), maxLines: 2, overflow: TextOverflow.ellipsis)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
         children: [
@@ -49,8 +49,8 @@ class AboutPage extends StatelessWidget {
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.chat_outlined),
-            title: Text(t('contact', lang)),
-            subtitle: Text(AppConfig.developerName),
+            title: Text(t('contact', lang), maxLines: 2, overflow: TextOverflow.ellipsis),
+            subtitle: Text(AppConfig.developerName, maxLines: 2, overflow: TextOverflow.ellipsis),
             onTap: () async {
               final uri = Uri.tryParse(AppConfig.getWhatsappUrl(lang));
               if (uri == null) return;
@@ -63,8 +63,8 @@ class AboutPage extends StatelessWidget {
           for (final source in spec.sources)
             ListTile(
               contentPadding: EdgeInsets.zero,
-              title: Text(sourceLabel(source, lang)),
-              subtitle: Text(source.url),
+              title: Text(sourceLabel(source, lang), maxLines: 2, overflow: TextOverflow.ellipsis),
+              subtitle: Text(source.url, maxLines: 2, overflow: TextOverflow.ellipsis),
               trailing: const Icon(Icons.open_in_new, size: 18),
               onTap: () async {
                 final uri = Uri.tryParse(source.url);

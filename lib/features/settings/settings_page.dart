@@ -16,7 +16,7 @@ class SettingsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final lang = state.lang;
     return Scaffold(
-      appBar: AppBar(title: Text(t('settings', lang))),
+      appBar: AppBar(title: Text(t('settings', lang), maxLines: 2, overflow: TextOverflow.ellipsis)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
         children: [
@@ -27,7 +27,7 @@ class SettingsPage extends StatelessWidget {
                 children: [
                   ListTile(
                     leading: const Icon(Icons.workspace_premium_outlined),
-                    title: Text(pro ? t('pro_active', lang) : t('pro_title', lang)),
+                    title: Text(pro ? t('pro_active', lang) : t('pro_title', lang), maxLines: 2, overflow: TextOverflow.ellipsis),
                     subtitle: Text(
                         pro ? spec.proHeadline(lang) : t('pro_body', lang)),
                     trailing: pro
@@ -37,8 +37,8 @@ class SettingsPage extends StatelessWidget {
                   ),
                   ListTile(
                     leading: const Icon(Icons.assignment_outlined),
-                    title: Text(t('sheet_title', lang)),
-                    subtitle: Text(t('sheet_tile_body', lang)),
+                    title: Text(t('sheet_title', lang), maxLines: 2, overflow: TextOverflow.ellipsis),
+                    subtitle: Text(t('sheet_tile_body', lang), maxLines: 2, overflow: TextOverflow.ellipsis),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => Navigator.of(context).push(
                       MaterialPageRoute(
@@ -83,7 +83,7 @@ class SettingsPage extends StatelessWidget {
                   ),
                 ),
                 ListTile(
-                  title: Text(t('about', lang)),
+                  title: Text(t('about', lang), maxLines: 2, overflow: TextOverflow.ellipsis),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute(builder: (_) => AboutPage(state: state)),
@@ -95,8 +95,8 @@ class SettingsPage extends StatelessWidget {
           const SizedBox(height: 16),
           Card(
             child: ListTile(
-              title: Text(t('reset', lang)),
-              subtitle: Text(spec.name(lang)),
+              title: Text(t('reset', lang), maxLines: 2, overflow: TextOverflow.ellipsis),
+              subtitle: Text(spec.name(lang), maxLines: 2, overflow: TextOverflow.ellipsis),
               trailing: TextButton(
                 onPressed: () async {
                   final confirmed = await showDialog<bool>(

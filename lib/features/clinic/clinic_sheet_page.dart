@@ -107,7 +107,7 @@ class _ClinicSheetPageState extends State<ClinicSheetPage> {
     final lang = widget.state.lang;
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(t('sheet_title', lang))),
+      appBar: AppBar(title: Text(t('sheet_title', lang), maxLines: 2, overflow: TextOverflow.ellipsis)),
       body: AnimatedBuilder(
         animation: Billing.isPro,
         builder: (context, _) {

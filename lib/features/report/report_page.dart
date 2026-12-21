@@ -62,7 +62,7 @@ class _ReportPageState extends State<ReportPage> {
     final worst = mostSkipped(summary);
 
     return Scaffold(
-      appBar: AppBar(title: Text(spec.reportTitle(lang))),
+      appBar: AppBar(title: Text(spec.reportTitle(lang), maxLines: 2, overflow: TextOverflow.ellipsis)),
       body: !_loaded
           ? const Center(child: CircularProgressIndicator())
           : ListView(

@@ -109,7 +109,7 @@ class _ReminderCheckPageState extends State<ReminderCheckPage> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(title: Text(_ar ? 'فحص التذكيرات' : 'Reminder check')),
+      appBar: AppBar(title: Text(_ar ? 'فحص التذكيرات' : 'Reminder check', maxLines: 2, overflow: TextOverflow.ellipsis)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
         children: [
@@ -325,8 +325,8 @@ class _CheckTile extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 8),
       child: ListTile(
         leading: Icon(icon, color: tone),
-        title: Text(label),
-        subtitle: Text(value),
+        title: Text(label, maxLines: 2, overflow: TextOverflow.ellipsis),
+        subtitle: Text(value, maxLines: 2, overflow: TextOverflow.ellipsis),
       ),
     );
   }

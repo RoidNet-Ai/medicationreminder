@@ -70,7 +70,7 @@ class _FirstRunGateState extends State<_FirstRunGate> {
       context: context,
       barrierDismissible: false,
       builder: (context) => AlertDialog(
-        title: Text(t('disclaimer', lang)),
+        title: Text(t('disclaimer', lang), maxLines: 2, overflow: TextOverflow.ellipsis),
         content: SingleChildScrollView(child: Text(spec.disclaimer(lang))),
         actions: [
           FilledButton(

@@ -39,7 +39,7 @@ class TrendsPage extends StatelessWidget {
     };
 
     return Scaffold(
-      appBar: AppBar(title: Text(ar ? spec.trendTitleAr : spec.trendTitleEn)),
+      appBar: AppBar(title: Text(ar ? spec.trendTitleAr : spec.trendTitleEn, maxLines: 2, overflow: TextOverflow.ellipsis)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
         children: [
