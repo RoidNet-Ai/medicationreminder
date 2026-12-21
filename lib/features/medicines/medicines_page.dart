@@ -270,7 +270,7 @@ class _MedicinesPageState extends State<MedicinesPage> {
               ),
               child: Text(
                 _ar
-                    ? 'لا توجد أدوية بعد. أضف أول دواء وقاعدته ومواعيده، فيظهر دوره في السجل ومعه قاعدته، ويذكّرك الهاتف به.'
+                    ? 'لا توجد أدوية بعد. أضف أول دواء وقاعدته ومواعيده، فيظهر صفّه في الخط الزمني ومعه قاعدته، ويذكّرك الهاتف به.'
                     : 'No medicines yet. Add the first one with its rule and its times: its row in the rail will carry the rule, and the phone will remind you.',
                 style: Theme.of(context).textTheme.bodySmall,
               ),

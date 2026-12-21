@@ -95,7 +95,7 @@ class _ProgramPageState extends State<ProgramPage> {
                           const SizedBox(height: 10),
                           Text(
                             ar
-                                ? 'من الجرعات المسجّلة: ${lat(summary.taken)} مأخوذة و${lat(summary.missed)} متجاوزة. والجرعة بلا سجل ليست فشلاً ولا نجاحاً.'
+                                ? 'من الجرعات المسجّلة: ${lat(summary.taken)} مأخوذة و${lat(summary.missed)} متخطّاة. والجرعة بلا سجل ليست فشلاً ولا نجاحاً.'
                                 : 'Of the doses logged: ${lat(summary.taken)} taken and ${lat(summary.missed)} skipped. A dose with no record is neither a failure nor a success.',
                             style: Theme.of(context).textTheme.bodySmall,
                           ),
@@ -156,7 +156,7 @@ class _ProgramPageState extends State<ProgramPage> {
                               const SizedBox(height: 4),
                               Text(
                                 ar
-                                    ? 'مأخوذة ${lat(item.taken)} · متجاوزة ${lat(item.missed)} · بلا سجل ${lat(item.unrecorded)}'
+                                    ? 'مأخوذة ${lat(item.taken)} · متخطّاة ${lat(item.missed)} · بلا سجل ${lat(item.unrecorded)}'
                                     : 'taken ${lat(item.taken)} · skipped ${lat(item.missed)} · no record ${lat(item.unrecorded)}',
                                 style: Theme.of(context).textTheme.bodyMedium,
                               ),

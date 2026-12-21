@@ -45,7 +45,7 @@ class TrendsPage extends StatelessWidget {
         children: [
           Text(
             ar
-                ? 'هذا سجلك أنت، لا تشخيص ولا سبب. يعرض ما سجّلته على مدى أسبوعين، لتأخذه إلى طبيبتك أو ممرضتك إن أردت.'
+                ? 'هذا سجلك أنت، لا تشخيص ولا سبب. يعرض ما سجّلته على مدى أسبوعين، لتأخذه إلى طبيبك أو الممرضة إن أردت.'
                 : 'This is your own record, not a diagnosis and not a cause. It shows what you logged over a fortnight, so you can take it to your doctor or nurse if you want to.',
             style: Theme.of(context).textTheme.bodySmall,
           ),
@@ -166,7 +166,7 @@ class TrendsPage extends StatelessWidget {
           ] else if (days.isNotEmpty)
             Text(
               ar
-                  ? 'لم تكتب ملاحظة في هذه الأيام، فلا شيء يُرتَّب. اكتبي ما تعتقد أنه أثّر في حقل الملاحظة عند التسجيل.'
+                  ? 'لم تكتب ملاحظة في هذه الأيام، فلا شيء يُرتَّب. اكتب ما تعتقد أنه أثّر في حقل الملاحظة عند التسجيل.'
                   : 'No note was written on these days, so there is nothing to rank. Write what you think played a part in the note field when you log.',
               style: Theme.of(context).textTheme.bodySmall,
             ),
