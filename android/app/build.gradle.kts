@@ -18,12 +18,16 @@ val hasReleaseKey = keystorePropertiesFile.exists() &&
     !keystoreProperties.getProperty("keyAlias").isNullOrBlank()
 
 // AdMob application id for the manifest placeholder. The real id arrives from
-// CI (ADMOB_APP_ID_ANDROID); empty means the SDK never initialises and the app
-// shows no ad. Google's test app id is never a fallback.
+// CI (ADMOB_APP_ID_ANDROID). When nothing supplies one, this falls back to
+// Google's test app id: a missing or empty
+// com.google.android.gms.ads.APPLICATION_ID is not "ads off", it is a startup
+// crash in the SDK's init provider. The test publisher is safe because
+// AdConfig refuses to request an ad on it, so a build with no real id shows
+// no ads at all.
 val admobAppId: String =
     (System.getenv("ADMOB_APP_ID_ANDROID")
         ?: (project.findProperty("ADMOB_APP_ID_ANDROID") as String?)
-        ?: "")
+        ?: "ca-app-pub-3940256099942544~3347511713")
 
 
 if (admobAppId.isEmpty()) {
