@@ -31,6 +31,11 @@ def repo_root(explicit=None):
 
 def shot(html, path, size):
     os.makedirs(os.path.dirname(path), exist_ok=True)
+    # Remove the old frame first. chrome can fail and write nothing, and the
+    # existence check below then passes on last run's PNG - a render that
+    # silently changes nothing while reporting success.
+    if os.path.exists(path):
+        os.remove(path)
     hp = path.replace(".png", ".html")
     with open(hp, "w", encoding="utf-8") as f:
         f.write(html)
