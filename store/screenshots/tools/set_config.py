@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""The Med Reminder & Pill Log store set, frame by frame.
+"""The Pill Schedule & Dose Log store set, frame by frame.
 
 Every frame is a real capture from store/captures, written by the app's own
 widget tests (test/store_shots_test.dart) at the head named in captures_commit.
@@ -14,8 +14,8 @@ lands in the gap where the visible window ends, so no row is sliced.
 """
 
 APP = {
-    "name_en": "Med Reminder & Pill Log",
-    "name_ar": "تذكير الدواء وسجل الجرعات",
+    "name_en": "Pill Schedule & Dose Log",
+    "name_ar": "جدول الحبوب وسجل الجرعات",
     "palette": dict(primary="#1B6B5A", paper="#F4F7F5", accent="#0F4C40", ink="#12211C"),
     "motif": "checklist",
     # Store art lives here, not in test/goldens: these are frames, not

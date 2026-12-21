@@ -5,8 +5,8 @@ import '../spec.dart';
 const AppSpec spec = AppSpec(
   id: 'medicationreminder',
   packageId: 'com.roidnet.medicationreminder',
-  nameEn: 'Med Reminder & Pill Log',
-  nameAr: 'تذكير الدواء وسجل الجرعات',
+  nameEn: 'Pill Schedule & Dose Log',
+  nameAr: 'جدول الحبوب وسجل الجرعات',
   taglineEn: 'Your doses, your schedule, one honest record',
   taglineAr: 'جرعاتك ومواعيدك وسجل واضح بين يديك',
   seedColor: Color(0xFF1B6B5A),

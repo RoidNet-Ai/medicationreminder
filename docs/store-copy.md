@@ -1,10 +1,10 @@
-# Store copy: Med Reminder & Pill Log
+# Store copy: Pill Schedule & Dose Log
 
 Copy is final for both stores. Nothing here is uploaded: the repo only holds the text.
 
 ## English
 
-- App name (23 chars): Med Reminder & Pill Log
+- App name (23 chars): Pill Schedule & Dose Log
 - App Store subtitle (22 chars): Doses, rules and a log
 - Play short description (71 chars): Dose schedule, missed-dose rules and a log you can hand to your doctor.
 - Keywords: medication reminder, pill reminder, medication tracker, dose log, pill alarm, medicine reminder
@@ -25,14 +25,14 @@ This app is a reminder and a record. It is not a medical device, it does not set
 
 ## Arabic
 
-- App name (25 chars): تذكير الدواء وسجل الجرعات
+- App name (25 chars): جدول الحبوب وسجل الجرعات
 - App Store subtitle (17 chars): جرعات وقواعد وسجل
 - Play short description (56 chars): جدول الجرعات وقواعد الجرعة الفائتة وسجل تعرضه على طبيبك.
 - Keywords: تذكير الدواء, تذكير الحبوب, سجل الأدوية, منبه الدواء, جدول الجرعات
 
 Full description:
 
-تذكير الدواء وسجل الجرعات يجمع أدويتك في مكان واحد ويحفظ سجلاً صادقاً.
+جدول الحبوب وسجل الجرعات يجمع أدويتك في مكان واحد ويحفظ سجلاً صادقاً.
 
 أضف كل دواء مرة واحدة: الاسم والتركيز والمواعيد وهل يُؤخذ مع الطعام. يعرض التطبيق ما هو مستحق اليوم وما أخذته فعلاً، ويسجّل كل جرعة بما فيها الفائتة، لأن سجلاً يُظهر الأيام المثالية فقط لا يفيد الطبيب.
 

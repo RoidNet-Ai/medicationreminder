@@ -4,8 +4,8 @@ class AppConfig {
 
   static const String packageName = 'com.roidnet.medicationreminder';
   static const String packageSuffix = 'medicationreminder';
-  static const String appNameEn = 'Med Reminder & Pill Log';
-  static const String appNameAr = 'تذكير الدواء وسجل الجرعات';
+  static const String appNameEn = 'Pill Schedule & Dose Log';
+  static const String appNameAr = 'جدول الحبوب وسجل الجرعات';
   static const String developerName = 'RoidNet';
 
   /// Health and wellbeing app: the disclaimer is on the About screen and in

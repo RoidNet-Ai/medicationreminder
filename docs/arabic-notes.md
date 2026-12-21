@@ -1,4 +1,4 @@
-# Arabic notes - Med Reminder & Pill Log
+# Arabic notes - Pill Schedule & Dose Log
 
 Read this before adding or changing an Arabic string in this app.
 

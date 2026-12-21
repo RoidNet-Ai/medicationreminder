@@ -1,4 +1,4 @@
-# Store screenshot generator: Med Reminder & Pill Log
+# Store screenshot generator: Pill Schedule & Dose Log
 
 This builds the store set from the app's own captures. No screen is ever drawn
 here: each frame is a real PNG from `store/captures`, placed inside a frame with
