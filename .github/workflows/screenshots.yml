@@ -33,6 +33,16 @@ jobs:
           cache: true
       - name: Dependencies
         run: flutter pub get
+      - name: Arabic font for the renderer
+        # The capture test loads Noto Sans Arabic from the system, because this app
+        # bundles no Arabic face. The runner image does not carry it, so the test
+        # failed in setUpAll with PathNotFoundException and wrote nothing. Install
+        # it and prove the path before the capture runs, rather than discovering it
+        # in a missing frame.
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-core
+          test -f /usr/share/fonts/truetype/noto/NotoSansArabic-Regular.ttf
       - name: Capture
         run: flutter test test/store_shots_test.dart --dart-define=CAPTURE_MODE=true
       - name: What was captured
