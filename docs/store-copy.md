@@ -70,3 +70,14 @@ Privacy policy required before upload.
     EN  What is due today, what you took, and the missed-dose rule your pharmacist gave you, in one honest log.
     AR  ما يحين اليوم، وما أخذته، وقاعدة الجرعة الفائتة من صيدليك، في سجل واحد صادق.
 
+## Links both stores require on the listing
+
+The per-app pages, not the fleet page: a listing must point at a page that
+names the app and its package. The fleet page carries the same text and the
+list of every app, and it is what the per-app page points to at the end.
+
+    EN  Privacy policy: https://roidnet-ai.github.io/roidnet-dashboard/legal/apps/medicationreminder/privacy/en/
+        Terms of use:   https://roidnet-ai.github.io/roidnet-dashboard/legal/apps/medicationreminder/terms/en/
+
+    AR  سياسة الخصوصية: https://roidnet-ai.github.io/roidnet-dashboard/legal/apps/medicationreminder/privacy/ar/
+        شروط الاستخدام: https://roidnet-ai.github.io/roidnet-dashboard/legal/apps/medicationreminder/terms/ar/
