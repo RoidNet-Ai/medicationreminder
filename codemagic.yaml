@@ -1,0 +1,60 @@
+workflows:
+
+  # The iOS workflow. The iOS project is NOT on main yet: it is on the
+  # ios-scaffold branch, so the first build must be pointed at that branch.
+  # The iOS workflow. It builds a signed IPA and keeps it as an artifact; it does
+  # not upload and it does not submit. Uploading to TestFlight is a separate step
+  # that turns on when the App Store record exists (APP_STORE_APPLE_ID), and
+  # nothing ever reaches review from here.
+  #
+  # Before the first run, two things must exist in Codemagic and neither is in the
+  # repo: a Developer Portal integration named `roidnet_asc` holding the App Store
+  # Connect API key, and the Apple account connection on the team. The bundle id
+  # below is the one the app already ships with.
+  ios-testflight:
+    name: iOS TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    integrations:
+      app_store_connect: roidnet_asc
+    environment:
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.roidnet.medicationreminder
+      vars:
+        # Empty until the App Store record exists. Nothing reads it yet; the build
+        # below produces the IPA whether it is set or not.
+        APP_STORE_APPLE_ID: ""
+    scripts:
+      - name: Show the toolchain
+        script: |
+          flutter --version
+          xcodebuild -version
+      - name: Resolve packages
+        script: flutter pub get
+      - name: Analyze
+        script: flutter analyze
+      - name: Test
+        script: flutter test
+      - name: Set up code signing
+        script: |
+          keychain initialize
+          app-store-connect fetch-signing-files "$BUNDLE_ID" --type IOS_APP_STORE --create
+          keychain add-certificates
+          xcode-project use-profiles
+      - name: Build the IPA
+        script: |
+          flutter build ipa --release --export-options-plist="$HOME/export_options.plist"
+      - name: Say what happens next
+        script: |
+          if [ -z "$APP_STORE_APPLE_ID" ]; then
+            echo "No App Store record id yet: the IPA is an artifact only, nothing was uploaded."
+          else
+            echo "Record present. Uploading to TestFlight is a manual step and is not done by this workflow."
+          fi
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
