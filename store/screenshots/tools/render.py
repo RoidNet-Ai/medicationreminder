@@ -103,6 +103,9 @@ def frame(shot_cfg, lang, out, profile="apple"):
 
 
 def graphics(lang, out_dir):
+    # The search-ads asset is 1290x2796, a phone frame. Writing it into graphics/ put a
+    # 1290x2796 image in the folder whose only uploadable file is the 1024x500 feature
+    # graphic, so it goes to its own folder where no store upload looks for it.
     cap = cfg.FEATURE["capture"] + ("_ar" if lang == "ar" else "")
     src = capture_path(cap, "en")
     p = pal()
@@ -144,7 +147,8 @@ h1{font-size:%dpx;font-weight:800;line-height:1.14;letter-spacing:-.01em}
     html = canvas2.canvas_html(p, lang, name, claim, "", inner, motif=cfg.APP["motif"],
                                phone_top=cfg.SEARCH["phone_top"],
                                headline_size=cfg.SEARCH["headline_size"])
-    shot(html, os.path.join(out_dir, lang, "search.png"), (1290, 2796))
+os.makedirs(os.path.join(os.path.dirname(out_dir), "search-ads", lang), exist_ok=True)
+    shot(html, os.path.join(os.path.dirname(out_dir), "search-ads", lang, "search.png"), (1290, 2796))
 
 
 def check_captures(root):
