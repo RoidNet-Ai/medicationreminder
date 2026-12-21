@@ -340,7 +340,7 @@ class _SignatureSectionState extends State<SignatureSection> {
         medicine: ar ? 'دواء تجريبي' : 'Example medicine',
         status: DoseStatus.missed,
         rule: ar
-            ? 'قاعدة الصيدلي لهذا الدواء تُكتب هنا'
+            ? 'يُكتب هنا ما يقوله الصيدلي عن هذا الدواء'
             : 'Your pharmacist\'s rule for this medicine goes here',
         planned: true,
       ),

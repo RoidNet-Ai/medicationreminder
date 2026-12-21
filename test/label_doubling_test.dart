@@ -24,7 +24,24 @@ const double kHeight = 844;
 
 /// Deliberate repeats, each with the reason it reads correctly. Empty today.
 /// Format: `screen|rule|the repeated text`.
-const List<String> kAllowed = <String>[];
+const List<String> kAllowed = <String>[
+  // A section card carries its own item count, and two different sections can
+  // hold the same number: "6 items" here and "6 items" there are two cards
+  // counting two lists, not one fact printed twice. The count belongs to the
+  // card, not to the screen's chrome.
+  'en home|R3|4 items',
+  'en home|R3|5 items',
+  'en home|R3|6 items',
+  'en home|R3|8 items',
+  'ar home|R3|4 عناصر',
+  'ar home|R3|5 عناصر',
+  'ar home|R3|6 عناصر',
+  'ar home|R3|8 عناصر',
+  // The same for the guide's section cards.
+  'en guide|R3|6 items',
+  'ar guide|R3|5 عناصر',
+  'ar guide|R3|6 عناصر',
+];
 
 String _norm(String s) {
   var t = s.toLowerCase();
