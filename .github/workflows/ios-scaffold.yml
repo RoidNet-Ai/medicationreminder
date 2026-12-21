@@ -1,0 +1,51 @@
+name: ios scaffold
+
+# One-off. Generates the iOS project with the Flutter SDK on a runner and pushes
+# it to a branch, so the tree is the one Flutter itself would make rather than
+# one transcribed by hand. Nothing is merged and nothing is built for a device:
+# a macOS build is Codemagic's job and needs his approval.
+#
+# --org matters: without it the bundle id is com.example.<name>, and fixing that
+# afterwards means editing project.pbxproj across every build configuration,
+# which is where signing breaks.
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: 'Branch to push the generated project to'
+        required: true
+        default: 'ios-scaffold'
+
+permissions:
+  contents: write
+
+jobs:
+  scaffold:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+      - name: Dependencies
+        run: flutter pub get
+      - name: Generate the iOS project
+        run: |
+          test ! -d ios || { echo "ios/ already exists; refusing to touch it"; exit 1; }
+          flutter create --platforms=ios --org com.roidnet --project-name medicationreminder .
+      - name: What it wrote
+        run: |
+          find ios -maxdepth 2 | head -40
+          echo '--- bundle id ---'
+          grep -o 'PRODUCT_BUNDLE_IDENTIFIER = [^;]*' ios/Runner.xcodeproj/project.pbxproj | sort -u
+      - name: Push to the branch
+        run: |
+          git config user.name 'Instinct Agent'
+          git config user.email 'agent@instinct.com'
+          git checkout -b "${{ github.event.inputs.branch }}"
+          git add -A ios .metadata
+          git commit -m "ios: the project Flutter generates for this app [skip ci]"
+          git push origin "HEAD:${{ github.event.inputs.branch }}"
