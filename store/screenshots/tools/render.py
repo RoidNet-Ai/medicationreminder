@@ -221,7 +221,7 @@ def main():
             # app-store/<lang>/search.png and feature.png is where the committed
             # set keeps them, and a second copy under graphics/ is two sources of
             # truth for one asset.
-            graphics(lang, os.path.join(args.out, "app-store"))
+            graphics(lang, os.path.join(args.out, "graphics"))
             made += 2
     print("built %d files into %s (captures from %s)" % (made, args.out, cfg.APP["captures_commit"]))
 
