@@ -30,7 +30,7 @@ APPLE = [
     # app's name, and a frame never prints it twice.
     ("home",    178, "The whole day's doses, and which ones are already taken",
                      "جرعات اليوم كاملة، وما أُخذ منها بالفعل",
-                     {"apple": (2309, 2309), "play": (1800, 1800)}),
+                     {"apple": (2344, 2309), "play": (1800, 1835)}),
     ("log",     (178, 201), "Every entry keeps the side effects and the notes with it",
                      "كل تسجيل يحفظ الأعراض الجانبية والملاحظات معه",
                      {"apple": (2341, 2367), "play": (1731, 1731)}),

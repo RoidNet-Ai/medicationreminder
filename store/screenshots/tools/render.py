@@ -65,6 +65,11 @@ def frame(shot_cfg, lang, out, profile="apple"):
     bottom = shot_cfg[4] if len(shot_cfg) > 4 else None
     if isinstance(offset, (tuple, list)):
         offset = offset[0] if lang == "en" else offset[1]
+    # A derived offset from set_config.OFFSETS wins: it was computed from where
+    # this language's rows leave a blank band, not nudged until it looked right.
+    key = (profile, capture, "en" if lang == "en" else "ar")
+    if key in getattr(cfg, "OFFSETS", {}):
+        offset = cfg.OFFSETS[key]
     # A cut can also be per store: the Play canvas is shorter than the App Store
     # one, so the same screen stops at a different row before its edge. A dict
     # keyed by profile gives each store its own band; anything else is shared.
