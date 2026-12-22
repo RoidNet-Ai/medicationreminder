@@ -92,3 +92,19 @@ OFFSETS = {
     ("ipad", "guide", "en"): 262,
     ("ipad", "guide", "ar"): 264,
 }
+
+# The unit every offset above is measured in. Two apps, two units, one name:
+#
+#   capture_row  the frame crops the capture with PIL, so the number is a row of
+#                the capture as it was written (2064 rows wide on a tablet), and
+#                it is used as measured.
+#   logical_px   the card shifts the screen in CSS inside a scaled layout, so the
+#                number is a logical pixel of the profile's screen width and is
+#                half a capture row at ratio 2.0.
+#
+# This is not a style question. kneerehab's offsets were written as logical px
+# from the ibsdiary habit, and a tablet frame opened 45 rows above its band, so
+# the crop sliced the app bar in one language and sat in the gap in the other.
+# render.py applies the offset the way this says; checks/shot_units.py in
+# roidnet-workflows fails an app whose declaration and mechanism disagree.
+OFFSET_UNIT = "capture_row"
