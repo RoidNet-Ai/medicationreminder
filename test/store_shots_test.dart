@@ -236,15 +236,6 @@ void main() {
           ),
         );
         await tester.pump(const Duration(milliseconds: 600));
-        if (entry.key == 'log') {
-          // The log screen opens on its editor, and an empty form field in a store
-          // frame reads as an unfinished app - checklist item 11 refuses it. Type
-          // the medicine the seeded entries already name, so the form shows a
-          // filled state rather than a placeholder.
-          final nameField = find.byType(TextFormField).first;
-          await tester.enterText(nameField, arabic ? 'ميتفورمين 500' : 'Metformin 500');
-          await tester.pump(const Duration(milliseconds: 200));
-        }
         final boundary = key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
         await tester.runAsync(() async {
           final image = await boundary.toImage(pixelRatio: layout.ratio);
