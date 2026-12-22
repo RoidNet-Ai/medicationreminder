@@ -7,7 +7,6 @@ import 'package:medicationreminder/core/theme/app_theme.dart';
 import 'package:medicationreminder/data/app_spec.dart';
 import 'package:medicationreminder/features/about/about_page.dart';
 import 'package:medicationreminder/features/clinic/clinic_sheet_page.dart';
-import 'package:medicationreminder/features/foods/foods_page.dart';
 import 'package:medicationreminder/features/guide/guide_page.dart';
 import 'package:medicationreminder/features/home/home_page.dart';
 import 'package:medicationreminder/features/log/log_page.dart';
@@ -241,7 +240,6 @@ void main() {
         'report': () => ReportPage(state: state),
         'program': () => ProgramPage(state: state),
         'trends': () => TrendsPage(state: state),
-        'foods': () => FoodsPage(state: state),
         'clinic': () => ClinicSheetPage(state: state),
         'about': () => AboutPage(state: state),
         'settings': () => SettingsPage(state: state),
