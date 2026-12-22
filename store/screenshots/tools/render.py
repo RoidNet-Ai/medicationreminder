@@ -172,6 +172,41 @@ h1{font-size:%dpx;font-weight:800;line-height:1.14;letter-spacing:-.01em}
          (canvas2.PROFILES["apple"]["W"], canvas2.PROFILES["apple"]["H"]))
 
 
+def check_freshness(root):
+    """A set is only as current as the last commit on the branch.
+
+    captures_commit names the head the captures were shot at. A commit after it
+    that can move a pixel - a lib change, a dependency bump, a new asset, a
+    change to the capture harness - means these frames may certify a tree that no
+    longer exists, and nothing else here would notice: the captures still match
+    the commit they came from, because that commit is in the past. Refuse to
+    build and say how far behind the set is.
+    """
+    commit = cfg.APP.get("captures_commit")
+    if not commit:
+        return
+    # captures_dir is deliberately absent: the capture workflow commits the set
+    # on top of the head it ran on, so that commit always sits after
+    # captures_commit and would make every freshly shot set look stale. The set
+    # is checked against captures_commit instead, by check_captures.
+    paths = ["lib", "pubspec.yaml", "pubspec.lock", "assets", "test"]
+    r = subprocess.run(["git", "-C", root, "rev-list", "--count", "%s..HEAD" % commit, "--"] + paths,
+                       capture_output=True, text=True)
+    if r.returncode != 0:
+        raise SystemExit("captures_commit %s is not a commit in this clone: %s"
+                         % (commit, r.stderr.strip()))
+    behind = int(r.stdout.strip() or "0")
+    if behind:
+        log = subprocess.run(["git", "-C", root, "log", "--oneline", "%s..HEAD" % commit, "--"] + paths,
+                             capture_output=True, text=True).stdout.strip()
+        raise SystemExit(
+            "%d commit(s) after captures_commit (%s) can move a pixel:\n%s\n"
+            "Re-run the store-captures workflow at head and put that head in "
+            "captures_commit. If the captures come back byte-identical the set "
+            "stands, and the bump records that it was checked at that head."
+            % (behind, commit, log))
+
+
 def check_captures(root):
     """The captures must be the ones the config says they are.
 
@@ -224,6 +259,7 @@ def main():
     fonts = os.path.join(root, "assets", "fonts", "almarai")
     if os.path.isdir(fonts):
         os.environ["APP_FONT_DIR"] = fonts
+    check_freshness(root)
     check_captures(root)
     langs = [x for x in args.langs.split(",") if x]
     made = 0
