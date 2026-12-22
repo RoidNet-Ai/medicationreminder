@@ -234,7 +234,9 @@ class ReminderService {
         ? tz.TZDateTime(
             tz.local, local.year, local.month, local.day, local.hour, local.minute)
         : tz.TZDateTime.from(local.subtract(now.timeZoneOffset), tz.UTC);
-    final clock = formatClock(hour, minute);
+    // Not `clock`: that name belongs to the clock package this file reads time
+    // through, and a local of the same name shadows it.
+    final clockLabel = formatClock(hour, minute);
     final title = arabic
         ? 'موعد ${medicine.name}'
         : 'Time for ${medicine.name}';
@@ -249,7 +251,7 @@ class ReminderService {
       id: id,
       title: title,
       body: body,
-      payload: '$clock|${medicine.name}',
+      payload: '$clockLabel|${medicine.name}',
       scheduledDate: when,
       notificationDetails: _details(),
       // Deliberately inexact. Play restricts the exact-alarm permissions to

@@ -127,7 +127,7 @@ String? _skipReason;
 /// 14:36 it reads "2 missed" with the notes open, and the two sets differ in 30%
 /// of their pixels with no commit to blame. lib/ reads the clock through
 /// clock.now(); this pins it to the clean morning the store set is meant to show.
-final DateTime kShotAt = DateTime(2026, 12, 22, 7, 0);
+final DateTime kShotAt = DateTime(2026, 12, 21, 7, 0);
 
 const _captureMode = bool.fromEnvironment('CAPTURE_MODE');
 
