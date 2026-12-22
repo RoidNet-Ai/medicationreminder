@@ -121,13 +121,14 @@ String? _sdkFontDir() {
 /// a red suite: the app itself is fine, this machine just cannot draw it.
 String? _skipReason;
 
-/// The instant every frame is drawn at. The app prints "today's" dose state and
+/// The instant every frame is drawn at - a literal, not today at 07:00, so a run
+/// next week draws the same day as a run today. The app prints "today's" dose state and
 /// a prepared-on line, so a capture taken on the wall clock asserts the hour it
 /// ran: shot at 08:15 the rail reads "not due yet" on all four doses, shot at
 /// 14:36 it reads "2 missed" with the notes open, and the two sets differ in 30%
 /// of their pixels with no commit to blame. lib/ reads the clock through
 /// clock.now(); this pins it to the clean morning the store set is meant to show.
-final DateTime kShotAt = DateTime(2026, 12, 21, 7, 0);
+final DateTime kShotAt = DateTime(2026, 12, 22, 7, 0);
 
 const _captureMode = bool.fromEnvironment('CAPTURE_MODE');
 
