@@ -21,9 +21,22 @@ only, because a longer English paragraph overflows a card that Arabic's shorter 
 
 ## 2. Shoot the documented capture size, and only that
 
-Each store has exactly one documented capture pass, written in that repo's `MEASUREMENTS.md`. Apple
-is 1170x2900 everywhere. Play is per repo (renovationledger 1170x1640 through CAPTURE_SUBDIR and
-SHOT_SIZE; giftplanner 1080x1920).
+Each store has exactly one documented capture pass, written in that repo's `MEASUREMENTS.md`. Two
+numbers are in play and they are not the same number: the **capture window** is the size the widget
+test shoots at, and the **shipped frame** is the size of the PNG that goes to the store.
+
+- Apple, capture window: 1170x2900 in every repo. This is a harness window, not a store size.
+- Apple, shipped frame: 1290x2796, which is what every Apple set in the fleet actually renders.
+- Play, capture window: per repo (renovationledger 1170x1640 through CAPTURE_SUBDIR and SHOT_SIZE;
+  giftplanner 1080x1920).
+
+Apple's own screenshot specifications (App Store Connect Help, "Screenshot specifications",
+https://developer.apple.com/help/app-store-connect/reference/screenshot-specifications/, read
+2026-12-22) list 1290x2796 as an accepted portrait size for iPhone with Dynamic Island (large
+display), alongside 1260x2736 and 1320x2868, and 1179x2556 for the medium display, which is the one
+required class. The page's display-scaling note says a set uploaded at the highest resolution is
+scaled down for smaller device sizes. 1170x2900 appears in no class on that page, which is why it
+must never be mistaken for the shipped size: it is the window the capture is taken through.
 
 A capture size that is not the documented one silently changes the set. Shooting renovationledger's
 Play pass at 1080x1920 instead of 1170x1640 moved four of five frames while the harness, the
@@ -40,11 +53,46 @@ number the app's `set_config` declares for that store and language.
 A renderer must also refuse rather than skip: an optional block that is empty is optional, and a
 block that is missing from the config is a configuration error, not an empty set.
 
+## 4. A pinned day is only pinned if the capture runs the pin
+
+seatingplan had a date seam before 22 December and it was inert. The seam took the real day unless
+`CAPTURE_MODE` was defined, and nothing in the repo documented that define, so every plain capture
+run drew the real day and nothing said so. Three of its goldens moved the moment the day was pinned,
+which is how long they had been pictures of the day the test ran rather than of the app.
+
+A seam that only fires under an undocumented define is not a seam, it is a switch nobody knew to
+flip. Two things follow, and both are cheap:
+
+- the pin must be settable from a test with no define and no environment variable, and the shot test
+  must set it. seatingplan's is `Clock.debugPinNow`, set in the shot test; lessonplanner's is
+  `package:clock` with `withClock`, which never needs an exemption because the direct read is gone.
+- the day a shot is pinned to is a human choice, written next to the capture pass where the
+  documented size already lives. It is not a value the test computes, because a value the test
+  computes moves with the day it runs.
+
+The screen most exposed to a drifting date is usually the one nothing photographs. examcountdown's
+dial printed a countdown from the real day and had no capture at all, so no per-frame check could
+have seen it. That is why the fleet gate for this class - `clock_seam.py` in roidnet-workflows, wired
+into flutter-check - reads `lib/` for a direct `DateTime.now` instead of comparing goldens: a screen
+with no picture has nothing to compare and everything to drift.
+
 ## What is checked by a script and what is not
 
 Scriptable: rule 2 (the documented size is a number in the config), rule 3 (declared count vs files
-present), the banner and misfiled-graphic checks in `check_frames.py`, and the card-edge strip in
-`card_fill.py`.
+present), the banner and misfiled-graphic checks in `check_frames.py`, the card-edge strip in
+`card_fill.py`, and the source half of rule 4: a repo with a golden at all and a direct
+`DateTime.now` under `lib/` (`clock_seam.py` in roidnet-workflows, which fails the migrated repos and
+warns on the rest until they are migrated).
 
-Not scriptable: rule 1. It is the reason every set is looked at frame by frame, in both languages,
-before it is called done.
+Not scriptable: rule 1, and the other half of rule 4 - whether a seam that exists is a seam that
+fires. Nothing in the source tells a live seam from an inert one; the repo's own shot test is what
+proves it. Rule 1 is the reason every set is looked at frame by frame, in both languages, before it
+is called done.
+
+## Open question, not a fact: does a large-display upload fill the medium slot?
+
+Apple's page says a set uploaded at the highest resolution is scaled down for smaller device sizes,
+which reads as yes: one 1290x2796 set per language covers the required medium-display class too. It
+is a submission-time behaviour, so it stays an open question until the first Apple upload through
+our own hands settles it. If that upload asks for a 1179x2556 file of its own, the answer is one
+more render pass at that size for whichever apps go to Apple, not a redesign.
