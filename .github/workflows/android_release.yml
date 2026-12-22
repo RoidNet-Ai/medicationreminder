@@ -1,9 +1,9 @@
 name: Android release
 
 # Calls the shared release workflow instead of carrying a copy of it. The Play
-# data-safety upload that used to run as a job inside this file now has its own
-# workflow (play-data-safety.yml): it is a store-console action, not a build
-# step.
+# data-safety upload that used to be a job in this file is part of the shared
+# release now, named by data_safety_csv below, so the declaration goes up with
+# the release that carries the build it describes.
 
 on:
   workflow_dispatch:
@@ -49,4 +49,5 @@ jobs:
       build_type: ${{ inputs.build_type }}
       send_telegram: ${{ inputs.send_telegram }}
       notify_on_failure: ${{ inputs.notify_on_failure }}
+      data_safety_csv: medicationreminder.csv
     secrets: inherit
