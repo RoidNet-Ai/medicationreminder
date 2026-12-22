@@ -11,7 +11,7 @@ Copy is final for both stores. Nothing here is uploaded: the repo only holds the
 
 Full description:
 
-Med Reminder and Pill Log keeps your medicines in one place and keeps the record honest.
+Pill Schedule & Dose Log keeps your medicines in one place and keeps the record honest.
 
 Add each medicine once: name, strength, times, and whether it is taken with food. The app shows what is due today and what you have already taken, and it records every dose, including the missed ones, because a log that only shows perfect days is useless to a doctor.
 
