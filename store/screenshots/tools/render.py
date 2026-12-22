@@ -108,7 +108,7 @@ def frame(shot_cfg, lang, out, profile="apple"):
     caption = cap_en if lang == "en" else cap_ar
     html = canvas2.canvas_html(pal(), lang, name, caption, "", inner,
                                motif=cfg.APP["motif"], profile=profile, phone_h=card_h)
-    size = (1080, 1920) if profile == "play" else (1290, 2796)
+    size = (canvas2.PROFILES[profile]["W"], canvas2.PROFILES[profile]["H"])
     return shot(html, out, size)
 
 
@@ -158,7 +158,8 @@ h1{font-size:%dpx;font-weight:800;line-height:1.14;letter-spacing:-.01em}
                                phone_top=cfg.SEARCH["phone_top"],
                                headline_size=cfg.SEARCH["headline_size"])
     os.makedirs(os.path.join(os.path.dirname(out_dir), "search-ads", lang), exist_ok=True)
-    shot(html, os.path.join(os.path.dirname(out_dir), "search-ads", lang, "search.png"), (1290, 2796))
+    shot(html, os.path.join(os.path.dirname(out_dir), "search-ads", lang, "search.png"),
+         (canvas2.PROFILES["apple"]["W"], canvas2.PROFILES["apple"]["H"]))
 
 
 def check_captures(root):

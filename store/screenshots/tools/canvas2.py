@@ -5,7 +5,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from framelib import fonts_css, icon, MOTIFS, darken
 
-PROFILES = {
+_BASE = {
     # Every number of the frame lives here: change a canvas by changing these,
     # never by editing the CSS strings below.
     "apple": dict(W=1290, H=2796, brand_top=104, brand_size=34, dot=64, icon=34, inset=96,
@@ -17,6 +17,39 @@ PROFILES = {
                  sub_gap=56, head_gap=77, phone_inset=48, phone_w=984,
                  phone_scale=984/396.0, dot_radius=14, screen_min=440, floor=980, radius=46, cap_lo=540, cap_hi=800),
 }
+
+# The canvases the two stores actually ask for.
+#
+# These are recomposed, not padded: every number of the layout scales with the
+# canvas, so the frame is drawn at the size it ships at and nothing is stretched or
+# cropped to fit. The heights are the stores' exact numbers; where the scaled height
+# differs from the store's by a pixel or two the difference goes into the
+# background, never into the layout.
+CANVAS = {
+    "apple": (1320, 2868),   # App Store iPhone, large display
+    "play": (1350, 2400),    # Play phone, 9:16
+}
+
+
+def _scaled(name):
+    base = _BASE[name]
+    W, H = CANVAS[name]
+    s = W / float(base["W"])
+    out = {}
+    for k, v in base.items():
+        if isinstance(v, bool):
+            out[k] = v
+        elif isinstance(v, (int, float)):
+            out[k] = v * s
+        elif isinstance(v, tuple):
+            out[k] = tuple(x * s for x in v)
+        else:
+            out[k] = v
+    out["W"], out["H"] = W, H
+    return out
+
+
+PROFILES = {name: _scaled(name) for name in _BASE}
 
 
 def canvas_html(p, lang, app_name, headline, sub, phone_inner, motif="list",
