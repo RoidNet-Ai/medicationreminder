@@ -54,10 +54,16 @@ def pal():
     return Pal(p["primary"], p["paper"], p["accent"], ink=p["ink"])
 
 
-def capture_path(name, lang):
-    """Where the store captures live: the app's own captures dir, never test/goldens."""
+def capture_path(name, lang, tablet=False):
+    """Where the store captures live: the app's own captures dir, never test/goldens.
+
+    A tablet frame takes the capture drawn at tablet size. A phone capture scaled
+    up is not a tablet layout: the rows, the columns and the type are a different
+    composition, and the iPad frame is built for the one taken at 1032 logical px.
+    """
     d = cfg.APP.get("captures_dir") or os.path.join("test", "goldens")
-    return os.path.join(ROOT, d, name + ("_ar" if lang == "ar" else "") + ".png")
+    suffix = ("_ar" if lang == "ar" else "") + ("_tablet" if tablet else "")
+    return os.path.join(ROOT, d, name + suffix + ".png")
 
 
 def frame(shot_cfg, lang, out, profile="apple"):
@@ -77,7 +83,7 @@ def frame(shot_cfg, lang, out, profile="apple"):
         bottom = bottom.get(profile)
     if isinstance(bottom, (tuple, list)):
         bottom = bottom[0] if lang == "en" else bottom[1]
-    src = capture_path(capture, lang)
+    src = capture_path(capture, lang, tablet=(profile == "ipad"))
     if not os.path.exists(src):
         raise SystemExit("missing capture: " + src)
     # offset is a row in the capture itself, cropped with PIL before the card is
@@ -100,10 +106,14 @@ def frame(shot_cfg, lang, out, profile="apple"):
     # a strip of blank paper under the app's own tab bar.
     from PIL import Image as _Image
     _w, _h = _Image.open(src).size
-    _scale = canvas2.PROFILES[profile]["phone_scale"]
-    card_h = int(round(_h * 396.0 / _w * _scale))
+    pr = canvas2.PROFILES[profile]
+    _scale = pr["phone_scale"]
+    card_h = int(round(_h * pr["screen_w"] / _w * _scale))
+    # The capture is drawn at the width the profile expects: 396 logical px for a
+    # phone capture, 1032 for a tablet one. A fixed width drew the tablet capture
+    # as a postage stamp in the corner of its own card.
     inner = ("<div style='%sline-height:0'><img src='file://%s' "
-             "style='display:block;width:396px'></div>" % (shift, src))
+             "style='display:block;width:%dpx'></div>" % (shift, src, pr["screen_w"]))
     name = cfg.APP["name_en"] if lang == "en" else cfg.APP["name_ar"]
     caption = cap_en if lang == "en" else cap_ar
     html = canvas2.canvas_html(pal(), lang, name, caption, "", inner,
@@ -205,7 +215,7 @@ def main():
     ap.add_argument("--repo")
     ap.add_argument("--out", default=os.path.join(HERE, "out"))
     ap.add_argument("--langs", default="en,ar")
-    ap.add_argument("--profile", default="both", choices=["apple", "play", "both"])
+    ap.add_argument("--profile", default="both", choices=["apple", "play", "ipad", "both"])
     ap.add_argument("--skip-graphics", action="store_true")
     args = ap.parse_args()
     global ROOT
@@ -226,6 +236,11 @@ def main():
             for i, s in enumerate(cfg.PLAY, start=1):
                 frame(s, lang, os.path.join(args.out, "google-play", lang, "%02d.png" % i),
                       profile="play")
+                made += 1
+        if args.profile in ("ipad", "both"):
+            for i, s in enumerate(cfg.APPLE, start=1):
+                frame(s, lang, os.path.join(args.out, "ipad", lang, "%02d.png" % i),
+                      profile="ipad")
                 made += 1
         if not args.skip_graphics and args.profile in ("apple", "play", "both"):
             # search and feature belong beside the frames they ship with:

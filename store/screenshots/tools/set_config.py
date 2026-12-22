@@ -21,7 +21,7 @@ APP = {
     # Store art lives here, not in test/goldens: these are frames, not
     # regression goldens.
     "captures_dir": "store/captures",
-    "captures_commit": "0c3daa7",
+    "captures_commit": "9bf44dc",
 }
 
 # capture, offset, caption en, caption ar, bottom cut {store: (en, ar)}
@@ -67,4 +67,28 @@ FEATURE = {
     "capture": "home",
     "promise_en": "The day's doses, the side effects, and a record you can hand to a doctor",
     "promise_ar": "جرعات اليوم والأعراض الجانبية وسجل تعرضه على الطبيب",
+}
+
+# Derived crop offsets for the iPad frames, one per frame per language.
+#
+# Measured from each tablet capture's own ink profile, not scaled from the phone
+# number: the tablet layout puts the app bar and the heading at different rows, and
+# a scaled phone offset landed inside the Arabic app bar and sliced it. Each value
+# is the blank gap between the app bar's last row and the heading below it, so the
+# card opens on a blank band and the app's name is not printed twice.
+OFFSETS = {
+    ("ipad", "home", "en"): 88,
+    ("ipad", "home", "ar"): 93,
+    ("ipad", "program", "en"): 79,
+    ("ipad", "program", "ar"): 93,
+    ("ipad", "log", "en"): 88,
+    ("ipad", "log", "ar"): 89,
+    ("ipad", "report", "en"): 88,
+    ("ipad", "report", "ar"): 93,
+    ("ipad", "settings", "en"): 88,
+    ("ipad", "settings", "ar"): 91,
+    # The guide opens on its first section heading, which is where the phone frame
+    # opens too: the page title and its subtitle are the app repeating itself.
+    ("ipad", "guide", "en"): 262,
+    ("ipad", "guide", "ar"): 264,
 }
