@@ -128,6 +128,12 @@ String? _skipReason;
 /// 14:36 it reads "2 missed" with the notes open, and the two sets differ in 30%
 /// of their pixels with no commit to blame. lib/ reads the clock through
 /// clock.now(); this pins it to the clean morning the store set is meant to show.
+///
+/// Refresh this literal at each deliberate re-shoot: a set re-shot for a real
+/// reason is shot on that day, not on a date carried over from an older shoot, so
+/// the art does not accumulate age. Changing the line moves every frame that
+/// prints a date, which is the point - it is a decision made on purpose and
+/// visible in the diff.
 final DateTime kShotAt = DateTime(2026, 12, 22, 7, 0);
 
 const _captureMode = bool.fromEnvironment('CAPTURE_MODE');
