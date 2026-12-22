@@ -6,6 +6,7 @@ import '../../core/state/app_state.dart';
 import '../../core/widgets/widgets.dart';
 import '../medicines/medicine_store.dart';
 import '../report/adherence.dart';
+import 'package:clock/clock.dart';
 
 /// The week view.
 ///
@@ -42,7 +43,7 @@ class _ProgramPageState extends State<ProgramPage> {
     final state = widget.state;
     final lang = state.lang;
     final ar = lang == 'ar';
-    final now = DateTime.now();
+    final now = clock.now();
     final summary = buildAdherence(
       medicines: _store.items,
       entries: state.entries,

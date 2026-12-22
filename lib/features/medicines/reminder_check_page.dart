@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/l10n/digits.dart';
 import '../medicines/medicine_store.dart';
 import '../medicines/reminders.dart';
+import 'package:clock/clock.dart';
 
 /// Proof, on this phone, that a dose reminder is actually set and actually
 /// arrives.
@@ -66,7 +67,7 @@ class _ReminderCheckPageState extends State<ReminderCheckPage> {
     if (!mounted) return;
     setState(() {
       _testSent = ok;
-      _testAt = DateTime.now().add(const Duration(minutes: 1));
+      _testAt = clock.now().add(const Duration(minutes: 1));
     });
     if (!ok) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -78,7 +79,7 @@ class _ReminderCheckPageState extends State<ReminderCheckPage> {
   }
 
   Future<void> _record({required bool arrived}) async {
-    final now = DateTime.now();
+    final now = clock.now();
     final value = '${arrived ? 'arrived' : 'missing'}|${now.toIso8601String()}';
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_resultKey, value);

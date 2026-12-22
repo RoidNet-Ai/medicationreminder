@@ -6,6 +6,7 @@ import '../../core/state/app_state.dart';
 import '../../core/widgets/widgets.dart';
 import '../../data/app_spec.dart';
 import '../../spec.dart';
+import 'package:clock/clock.dart';
 
 class LogPage extends StatefulWidget {
   const LogPage({super.key, required this.state});
@@ -34,7 +35,7 @@ class _LogPageState extends State<LogPage> {
 
   Future<void> _save() async {
     final entry = LogEntry(
-      date: DateTime.now(),
+      date: clock.now(),
       values: Map<String, Object?>.from(_values),
       note: _note.text.trim(),
     );

@@ -9,6 +9,7 @@ import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
 import 'medicine_store.dart';
+import 'package:clock/clock.dart';
 
 /// Schedules the phone's own notifications, one per dose time, repeating
 /// daily. The notification is handed to the operating system, so it fires with
@@ -221,7 +222,7 @@ class ReminderService {
 
   Future<void> _scheduleOne(Medicine medicine, int hour, int minute,
       {required bool arabic, required int id}) async {
-    final now = DateTime.now();
+    final now = clock.now();
     var local = DateTime(now.year, now.month, now.day, hour, minute);
     if (!local.isAfter(now)) {
       local = local.add(const Duration(days: 1));

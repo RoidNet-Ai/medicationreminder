@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../data/app_spec.dart';
 import '../../spec.dart';
+import 'package:clock/clock.dart';
 
 class LogEntry {
   LogEntry({required this.date, required this.values, this.note = ''});
@@ -216,7 +217,7 @@ class AppState extends ChangeNotifier {
   }
 
   List<LogEntry> exampleEntries() {
-    final now = DateTime.now();
+    final now = clock.now();
     return List<LogEntry>.generate(3, (index) {
       final date = DateTime(now.year, now.month, now.day, 8 + index * 4)
           .subtract(Duration(days: index));

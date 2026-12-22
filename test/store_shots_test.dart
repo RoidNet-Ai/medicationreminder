@@ -14,6 +14,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
+import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -120,6 +121,14 @@ String? _sdkFontDir() {
 /// a red suite: the app itself is fine, this machine just cannot draw it.
 String? _skipReason;
 
+/// The instant every frame is drawn at. The app prints "today's" dose state and
+/// a prepared-on line, so a capture taken on the wall clock asserts the hour it
+/// ran: shot at 08:15 the rail reads "not due yet" on all four doses, shot at
+/// 14:36 it reads "2 missed" with the notes open, and the two sets differ in 30%
+/// of their pixels with no commit to blame. lib/ reads the clock through
+/// clock.now(); this pins it to the clean morning the store set is meant to show.
+final DateTime kShotAt = DateTime(2026, 12, 22, 7, 0);
+
 const _captureMode = bool.fromEnvironment('CAPTURE_MODE');
 
 Future<void> _loadFonts(String sdk) async {
@@ -201,7 +210,8 @@ void main() {
       'settings': (s) => SettingsPage(state: s),
     };
     for (final entry in screens.entries) {
-      testWidgets('capture ${arabic ? 'ar' : 'en'} ${entry.key}${layout.suffix}', (tester) async {
+      testWidgets('capture ${arabic ? 'ar' : 'en'} ${entry.key}${layout.suffix}',
+          (tester) => withClock(Clock.fixed(kShotAt), () async {
         if (_skipReason != null) {
           markTestSkipped(_skipReason!);
           return;
@@ -245,7 +255,7 @@ void main() {
           image.dispose();
         });
         await tester.pumpWidget(const SizedBox.shrink());
-      }, timeout: const Timeout(Duration(seconds: 60)));
+      }), timeout: const Timeout(Duration(seconds: 60)));
     }
   }
   }

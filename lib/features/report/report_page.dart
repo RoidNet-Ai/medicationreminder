@@ -9,6 +9,7 @@ import '../../core/widgets/widgets.dart';
 import '../../data/app_spec.dart';
 import '../medicines/medicine_store.dart';
 import 'adherence.dart';
+import 'package:clock/clock.dart';
 
 /// The dose report: what the schedule asked for, what was logged, and what has
 /// no record.
@@ -46,7 +47,7 @@ class _ReportPageState extends State<ReportPage> {
     final lang = state.lang;
     final ar = lang == 'ar';
     final scheme = Theme.of(context).colorScheme;
-    final now = DateTime.now();
+    final now = clock.now();
     final summary = buildAdherence(
       medicines: _store.items,
       entries: state.entries,

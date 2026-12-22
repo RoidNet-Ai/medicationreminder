@@ -9,6 +9,7 @@ import '../../core/state/app_state.dart';
 import '../../core/widgets/record_table.dart';
 import '../../data/app_spec.dart';
 import '../medicines/medicine_store.dart'; // MEDICINES
+import 'package:clock/clock.dart';
 
 /// The appointment sheet: the record gathered into one page a person can hand
 /// over or read out in a consultation.
@@ -62,7 +63,7 @@ class _ClinicSheetPageState extends State<ClinicSheetPage> {
       spec.name(lang),
       spec.sheetIntro(lang),
       '',
-      '${t('sheet_prepared', lang)} ${readableDate(DateTime.now(), lang)}',
+      '${t('sheet_prepared', lang)} ${readableDate(clock.now(), lang)}',
       '${lat(entries.length)} ${t('entries', lang)}',
     ];
     if (spec.stepCount > 0) {
@@ -158,7 +159,7 @@ class _ClinicSheetPageState extends State<ClinicSheetPage> {
                           style: theme.textTheme.titleMedium),
                       const SizedBox(height: 4),
                       Text(
-                        '${t('sheet_prepared', lang)} ${readableDate(DateTime.now(), lang)}',
+                        '${t('sheet_prepared', lang)} ${readableDate(clock.now(), lang)}',
                         style: theme.textTheme.bodySmall,
                       ),
                       const SizedBox(height: 8),

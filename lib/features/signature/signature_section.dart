@@ -5,6 +5,7 @@ import '../../core/state/app_state.dart';
 import '../medicines/dose_plan.dart';
 import '../medicines/medicine_store.dart';
 import '../medicines/reminders.dart';
+import 'package:clock/clock.dart';
 
 /// Today's dose timeline: the day as a rail, built from the times set on the
 /// medicines and the entries logged against them. A dose whose time has gone
@@ -66,7 +67,7 @@ class _SignatureSectionState extends State<SignatureSection> {
         : buildRail(
             medicines: _store.items,
             entries: state.entries,
-            now: DateTime.now(),
+            now: clock.now(),
           );
   }
 
@@ -76,7 +77,7 @@ class _SignatureSectionState extends State<SignatureSection> {
   Future<void> _log(RailDose row, {required bool taken}) async {
     final ar = widget.state.lang == 'ar';
     final entry = LogEntry(
-      date: DateTime.now(),
+      date: clock.now(),
       values: {
         'medicine': row.medicine,
         'dose': row.key,
@@ -323,7 +324,7 @@ class _SignatureSectionState extends State<SignatureSection> {
   /// The first-run sample: three doses around the current clock, one of them
   /// missed, so the rail shows what it does before there is anything to log.
   List<RailDose> _exampleRail(bool ar) {
-    final now = DateTime.now();
+    final now = clock.now();
     DateTime shift(int minutes) => now.add(Duration(minutes: minutes));
     return [
       RailDose(

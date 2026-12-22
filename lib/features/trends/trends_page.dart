@@ -5,6 +5,7 @@ import '../../core/l10n/digits.dart';
 import '../../core/state/app_state.dart';
 import '../../data/app_spec.dart';
 import 'trends.dart';
+import 'package:clock/clock.dart';
 
 /// The trend screen: the last fortnight of the counted symptom, the other
 /// numbers logged beside it, and the notes that were written on the worse
@@ -20,7 +21,7 @@ class TrendsPage extends StatelessWidget {
     final lang = state.lang;
     final ar = lang == 'ar';
     final scheme = Theme.of(context).colorScheme;
-    final now = DateTime.now();
+    final now = clock.now();
     final entries = state.showExample ? _exampleEntries(now, ar) : state.entries;
     final days = lastTrends(
       entries,
