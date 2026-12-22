@@ -183,6 +183,14 @@ void main() {
     await _loadFonts(sdk);
   });
 
+  // Two canvases. The phone the phone frames need, and a tablet the iPad frames
+  // need: a phone capture scaled up is not a tablet layout, and the iPad frame is
+  // its own composition, so the set gets a capture taken at tablet size.
+  const layouts = [
+    (suffix: '', size: Size(1170, 2900), ratio: 3.0),
+    (suffix: '_tablet', size: Size(2064, 2752), ratio: 2.0),
+  ];
+  for (final layout in layouts) {
   for (final arabic in [false, true]) {
     final screens = <String, Widget Function(AppState)>{
       'home': (s) => HomePage(state: s),
@@ -193,7 +201,7 @@ void main() {
       'settings': (s) => SettingsPage(state: s),
     };
     for (final entry in screens.entries) {
-      testWidgets('capture ${arabic ? 'ar' : 'en'} ${entry.key}', (tester) async {
+      testWidgets('capture ${arabic ? 'ar' : 'en'} ${entry.key}${layout.suffix}', (tester) async {
         if (_skipReason != null) {
           markTestSkipped(_skipReason!);
           return;
@@ -201,8 +209,8 @@ void main() {
         debugDisableShadows = false; // real soft shadows, not solid shapes
         addTearDown(() => debugDisableShadows = true);
         final state = await _boot(arabic: arabic);
-        tester.view.physicalSize = const Size(1170, 2900);
-        tester.view.devicePixelRatio = 3.0;
+        tester.view.physicalSize = layout.size;
+        tester.view.devicePixelRatio = layout.ratio;
         addTearDown(tester.view.resetPhysicalSize);
         addTearDown(tester.view.resetDevicePixelRatio);
         final key = GlobalKey();
@@ -230,14 +238,15 @@ void main() {
         await tester.pump(const Duration(milliseconds: 600));
         final boundary = key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
         await tester.runAsync(() async {
-          final image = await boundary.toImage(pixelRatio: 3.0);
+          final image = await boundary.toImage(pixelRatio: layout.ratio);
           final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-          File('${captureDir()}/${entry.key}${arabic ? '_ar' : ''}.png')
+          File('${captureDir()}/${entry.key}${arabic ? '_ar' : ''}${layout.suffix}.png')
               .writeAsBytesSync(bytes!.buffer.asUint8List());
           image.dispose();
         });
         await tester.pumpWidget(const SizedBox.shrink());
       }, timeout: const Timeout(Duration(seconds: 60)));
     }
+  }
   }
 }
