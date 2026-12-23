@@ -61,6 +61,9 @@ SEARCH = {
     "claim_ar": "كل جرعة وكل تفويت في سجل واحد صادق",
     "phone_top": 1080,
     "headline_size": 124,
+    # Apple's search-ad creative, pinned rather than taken from the apple
+    # profile: the profile moves when the canvas does, and the ad would follow it.
+    "size": (1320, 2868),
 }
 
 FEATURE = {
