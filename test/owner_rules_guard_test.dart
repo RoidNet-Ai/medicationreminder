@@ -118,11 +118,22 @@ void main() {
   });
 
   test('edit/delete are clear text actions, not icon-only', () {
+    // A per-file regex cannot see the widget tree. It catches an obvious
+    // icon-only action, and it cannot prove that a file which passes has a label
+    // on the widget that matters: it reads green on the strength of any 'delete'
+    // or 'edit' anywhere in the file, including the icon's own name, which is why
+    // settings_page.dart passes on Icons.delete_forever alone. Treat a pass as
+    // "nothing obvious", never as proof.
+    //
+    // Exact identifiers, not substrings: 'Icons.edit' matched Icons.edit_note (a
+    // category glyph) and 'Icons.remove_circle' matched a stepper's minus, so two
+    // apps failed on pictures rather than on actions.
+    final actionIcon = RegExp(
+        r'Icons\.(edit|edit_outlined|delete|delete_outline|delete_forever|'
+        r'remove_circle|remove_circle_outline)\b');
     for (final f in files.where((f) => f.path.endsWith('.dart'))) {
       final src = read(f);
-      final hasIcon = src.contains('Icons.delete') ||
-          src.contains('Icons.edit') ||
-          src.contains('Icons.remove_circle');
+      final hasIcon = actionIcon.hasMatch(src);
       if (hasIcon) {
         final hasText = src.contains('Text(') &&
             (src.contains('delete') ||
