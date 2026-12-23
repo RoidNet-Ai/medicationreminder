@@ -14,8 +14,8 @@ _BASE = {
                   phone_scale=2.9242, screen_w=396, dot_radius=20, screen_min=700, floor=1700, radius=66, cap_lo=660, cap_hi=1120),
     "play": dict(W=1080, H=1920, brand_top=74, brand_size=26, dot=48, icon=26, inset=70,
                  head_top=170, steps=(84, 74, 68, 62), sub=33, sub_small=29, sub_w=817,
-                 sub_gap=56, head_gap=77, phone_inset=48, phone_w=984,
-                 phone_scale=984/396.0, screen_w=396, dot_radius=14, screen_min=440, floor=980, radius=46, cap_lo=540, cap_hi=800),
+                 sub_gap=56, head_gap=77, phone_inset=48, phone_w=969,
+                 phone_scale=969/396.0, screen_w=396, dot_radius=14, screen_min=440, floor=980, radius=46, cap_lo=540, cap_hi=800),
 }
 
 # The canvases the two stores actually ask for.
@@ -36,8 +36,8 @@ CANVAS = {
 # capture taken at tablet size (1032 logical px wide at 2x).
 TABLET = dict(W=2064, H=2752, brand_top=150, brand_size=46, dot=88, icon=48, inset=152,
               head_top=372, steps=(150, 136, 122, 108), sub=58, sub_small=52, sub_w=1560,
-              sub_gap=70, head_gap=120, phone_inset=232, phone_w=1600,
-              phone_scale=1600/1032.0, screen_w=1032, dot_radius=26, screen_min=1180,
+              sub_gap=70, head_gap=120, phone_inset=232, phone_w=1405,
+              phone_scale=1405/1032.0, screen_w=1032, dot_radius=26, screen_min=1180,
               floor=1900, radius=44, cap_lo=980, cap_hi=1560)
 
 # screen_w and screen_min are the inner capture's own logical size, never canvas
@@ -112,7 +112,18 @@ def canvas_html(p, lang, app_name, headline, sub, phone_inner, motif="list",
     cap = H - phone_top + int(30 * W / 1290)
     # Card height: the build fills this in from a measurement pass. Left as the
     # frame-bottom cap here so the HTML renders sensibly on its own.
-    phone_h = cap if phone_h is None else min(max(int(phone_h), pr["floor"]), cap)
+    # A card that does not fit is refused, not fitted; the message names the profile.
+    if phone_h is None:
+        phone_h = cap
+    else:
+        phone_h = int(phone_h)
+        if phone_h > cap:
+            over = phone_h - cap
+            raise SystemExit(
+                "card height (%s): the crop needs %d px, this canvas has %d - over by "
+                "%d. Narrow %s's phone_w from %d to %d px, or shorten the caption by "
+                "%d px." % (profile, phone_h, cap, over, profile, int(pr["phone_w"]),
+                            int(pr["phone_w"] * cap / float(phone_h)), over))
     k = W / 1290.0
     return f"""<!doctype html><html lang="{lang}" dir="{'rtl' if rtl else 'ltr'}"><head>
 <meta charset="utf-8"><style>{fonts_css(rtl)}
@@ -132,7 +143,7 @@ body{{width:{W}px;height:{H}px;overflow:hidden;background:#000}}
   inset-inline-end:{pr['inset']}px;font-weight:800;line-height:1.09;letter-spacing:-0.01em}}
 .sub{{position:absolute;inset-inline-start:{pr['inset']}px;inset-inline-end:{pr['inset']}px;
   font-weight:400;line-height:1.36}}
-.phone{{position:absolute;inset-inline-start:{pr['phone_inset']}px;width:{pr['phone_w']}px;
+.phone{{position:absolute;left:{(W - pr['phone_w']) / 2:.1f}px;right:auto;width:{pr['phone_w']}px;
   top:{phone_top}px;height:{phone_h}px;border-radius:{pr['radius']}px;overflow:hidden;background:{p.paper};
   box-shadow:0 50px 130px rgba(0,0,0,.34)}}
 .scaler{{position:absolute;top:0;left:0;width:{pr["screen_w"]}px;transform-origin:top left;transform:scale({phone_scale})}}

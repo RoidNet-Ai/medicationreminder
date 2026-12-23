@@ -21,7 +21,7 @@ APP = {
     # Store art lives here, not in test/goldens: these are frames, not
     # regression goldens.
     "captures_dir": "store/captures",
-    "captures_commit": "2d5af77",
+    "captures_commit": "bc251ce",
 }
 
 # capture, offset, caption en, caption ar, bottom cut {store: (en, ar)}
