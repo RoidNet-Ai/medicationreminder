@@ -364,7 +364,7 @@ const AppSpec spec = AppSpec(
           titleEn: 'Levothyroxine: empty stomach, and four hours from minerals',
           titleAr: 'الليفوثيروكسين: معدة فارغة وأربع ساعات عن المعادن',
           bodyEn: 'Thirty to sixty minutes before breakfast, and four hours away from calcium, iron and antacid. This single rule explains most visits where the thyroid dose seems not to work.',
-          bodyAr: 'ثلاثون إلى ستون دقيقة قبل الفطور وأربع ساعات عن الكالسيوم والحديد ومضادات الحموضة. هذه القاعدة وحدها تشرح معظم الزيارات التي تبدو فيها جرعة الغدة لا تعمل.',
+          bodyAr: 'ثلاثون إلى ستين دقيقة قبل الفطور وأربع ساعات عن الكالسيوم والحديد ومضادات الحموضة. هذه القاعدة وحدها تشرح معظم الزيارات التي تبدو فيها جرعة الغدة لا تعمل.',
           source: Source('NHS: levothyroxine', 'https://www.nhs.uk/conditions/medicines-information/'),
         ),
         Item(

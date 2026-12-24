@@ -91,7 +91,7 @@ class _ReminderCheckPageState extends State<ReminderCheckPage> {
   }
 
   String get _resultText {
-    if (_result.isEmpty) return _ar ? 'لم يُجرَّ فحص بعد' : 'Not tested yet';
+    if (_result.isEmpty) return _ar ? 'لم يُجرَ فحص بعد' : 'Not tested yet';
     final parts = _result.split('|');
     final when = parts.length > 1 ? DateTime.tryParse(parts[1]) : null;
     final stamp = when == null
