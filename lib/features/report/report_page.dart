@@ -117,7 +117,7 @@ class _ReportPageState extends State<ReportPage> {
                                 tone: scheme.primary,
                               ),
                               _Figure(
-                                label: ar ? 'متجاوزة' : 'skipped',
+                                label: ar ? 'متخطّاة' : 'skipped',
                                 value: lat(summary.missed),
                                 tone: scheme.error,
                               ),
@@ -169,7 +169,7 @@ class _ReportPageState extends State<ReportPage> {
                                     tone: scheme.primary,
                                   ),
                                   _Figure(
-                                    label: ar ? 'متجاوزة' : 'skipped',
+                                    label: ar ? 'متخطّاة' : 'skipped',
                                     value: lat(item.missed),
                                     tone: scheme.error,
                                   ),
@@ -316,7 +316,7 @@ class _ReportPageState extends State<ReportPage> {
       );
 
   String _skippedLine(MedicineAdherence worst, bool ar) => ar
-      ? 'الأكثر تجاوزاً: ${worst.name}، ${_doses(worst.missed, true)}. إن كان التجاوز في الوقت نفسه كل مرة، فغيّر ذلك الموعد بدل أن تعِد نفسك بالالتزام.'
+      ? 'الأكثر تخطّياً: ${worst.name}، ${_doses(worst.missed, true)}. إن كان التخطي في الوقت نفسه كل مرة، فغيّر ذلك الموعد بدل أن تعِد نفسك بالالتزام.'
       : 'Skipped most: ${worst.name}, ${_doses(worst.missed, false)}. If they were skipped at the same time each day, move that time rather than promising yourself to do better.';
 
   String _describeMissing(String row, String lang) {
@@ -335,14 +335,14 @@ class _ReportPageState extends State<ReportPage> {
         ? 'آخر ${lat(summary.days)} يوماً'
         : 'The last ${lat(summary.days)} days');
     lines.add(ar
-        ? 'مأخوذة ${lat(summary.taken)} · متجاوزة ${lat(summary.missed)} · بلا سجل ${lat(summary.unrecorded)} · مستحقة ${lat(summary.due)}'
+        ? 'مأخوذة ${lat(summary.taken)} · متخطّاة ${lat(summary.missed)} · بلا سجل ${lat(summary.unrecorded)} · مستحقة ${lat(summary.due)}'
         : 'taken ${lat(summary.taken)} · skipped ${lat(summary.missed)} · no record ${lat(summary.unrecorded)} · due ${lat(summary.due)}');
     lines.add(ar
         ? '${lat(summary.logged)} من ${lat(summary.due)} جرعة مسجّلة'
         : '${lat(summary.logged)} of ${lat(summary.due)} ${summary.due == 1 ? 'dose' : 'doses'} logged');
     for (final item in summary.perMedicine) {
       lines.add(ar
-          ? '${item.name}: مأخوذة ${lat(item.taken)} · متجاوزة ${lat(item.missed)} · بلا سجل ${lat(item.unrecorded)}'
+          ? '${item.name}: مأخوذة ${lat(item.taken)} · متخطّاة ${lat(item.missed)} · بلا سجل ${lat(item.unrecorded)}'
           : '${item.name}: taken ${lat(item.taken)} · skipped ${lat(item.missed)} · no record ${lat(item.unrecorded)}');
       if (item.unplaced > 0) {
         lines.add(ar

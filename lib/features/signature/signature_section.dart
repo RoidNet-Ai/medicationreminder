@@ -96,7 +96,7 @@ class _SignatureSectionState extends State<SignatureSection> {
                   ? 'سُجّلت جرعة ${row.clock} كمتناولة'
                   : '${row.clock} dose logged as taken')
               : (ar
-                  ? 'سُجّلت جرعة ${row.clock} كمتجاوزة'
+                  ? 'سُجّلت جرعة ${row.clock} كمتخطّاة'
                   : '${row.clock} dose logged as skipped'),
         ),
         action: SnackBarAction(
@@ -175,7 +175,7 @@ class _SignatureSectionState extends State<SignatureSection> {
                   _log(row, taken: false);
                 },
                 icon: const Icon(Icons.skip_next_outlined),
-                label: Text(ar ? 'تجاوزتها' : 'I skipped it'),
+                label: Text(ar ? 'تخطّيتها' : 'I skipped it'),
               ),
               if (row.logged) ...[
                 const SizedBox(height: 8),

@@ -121,7 +121,7 @@ class DayLegend extends StatelessWidget {
       child: Wrap(
         children: [
           chip(scheme.primary, arabic ? 'مأخوذة' : 'taken'),
-          chip(scheme.error, arabic ? 'متجاوزة' : 'skipped'),
+          chip(scheme.error, arabic ? 'متخطّاة' : 'skipped'),
           chip(scheme.surfaceContainerHighest, arabic ? 'بلا سجل' : 'no record'),
         ],
       ),

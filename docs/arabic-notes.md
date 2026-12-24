@@ -41,3 +41,33 @@ Latin letters inside Arabic, the same thing called two names - and every string
 that failed a check was read against its English before it changed; those are
 the ones in the sections above. The rest of the pair set, and every string
 outside it, was not read by a reader.
+
+## Second pass, 24 Dec: whole-surface read
+
+Every pair was read this time, not sampled: 183 in lib/data/app_spec.dart, 76
+in lib/core/l10n/strings.dart, and 134 inline `_ar ? ... : ...` pairs across
+the screens, plus the remaining Arabic literals in report, program, trends,
+home, clinic and the shared widgets. The app addresses a man (`feminine: false`
+in lib/spec.dart); the notes above did not say so, and three strings had drifted
+to the feminine.
+
+### Fixed
+
+- "skipped" was متجاوزة in ten places (report figures, the day rows, the
+  program summary, the shared legend, the dose sheet and its button). The word
+  list forbids it - تجاوز reads as exceed - and app_spec already said تخطيها in
+  the missed-dose body. Now متخطّاة, and the button reads تخطّيتها.
+- Feminine imperatives in a masculine app: حددي (home, start date) and اكتبي
+  (trends, the note field). Now حدد and اكتب, matching the rest of each sentence.
+- "take it to your doctor or nurse" said طبيبتك أو ممرضتك to a man. Now طبيبك أو
+  إلى الممرضة.
+
+### Left alone, deliberately
+
+- لا في الحمام ولا في المطبخ, حبة مركبة and the storage strings are idiomatic and
+  match the English.
+- "leave them if you do not remember" is تجاهلها, which is stronger than
+  "leave"; it reads correctly beside إن كنت لا تتذكر and was not changed.
+- The trends page is shared chrome with the menstrual app, which is why its
+  address had gone feminine; the shared page needs its own register switch if
+  another app reuses it.
