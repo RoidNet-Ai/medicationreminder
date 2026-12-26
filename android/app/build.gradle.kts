@@ -27,7 +27,28 @@ val hasReleaseKey = keystorePropertiesFile.exists() &&
 val admobAppId: String =
     (System.getenv("ADMOB_APP_ID_ANDROID")
         ?: (project.findProperty("ADMOB_APP_ID_ANDROID") as String?)
-        ?: "ca-app-pub-3940256099942544~3347511713")
+        ?: run {
+            // Conditional on purpose. Twenty-five apps in this fleet have no AdMob record
+            // yet, so a missing id there would stop every build of every variant with nothing
+            // to put in its place; the test publisher is what lets those apps build at all.
+            // Where the repo carries its own id the fallback is gone and a missing id throws.
+                // Google's test publisher is only ever a debug or proof fallback. A release
+                // build that resolves to it ships test ads, earns nothing and looks fine, so
+                // it fails here unless the build explicitly opts in. Pass -PallowTestAdmob=true
+                // (or ALLOW_TEST_ADMOB=true) to say out loud that this is a proof build.
+                val allowTest = (project.findProperty("allowTestAdmob") as String?) == "true" ||
+                    System.getenv("ALLOW_TEST_ADMOB") == "true"
+                val wantsRelease = gradle.startParameter.taskNames.any { it.contains("Release", ignoreCase = true) } ||
+                    System.getenv("ADMOB_RELEASE") == "true"
+                if (wantsRelease && !allowTest) {
+                    throw GradleException(
+                        "ADMOB_APP_ID_ANDROID resolved to Google's test publisher for a release build. " +
+                            "Inject the app's real AdMob application id, or pass -PallowTestAdmob=true " +
+                            "for a deliberate proof build."
+                    )
+                }
+                "ca-app-pub-3940256099942544~3347511713"
+            })
 
 
 if (admobAppId.isEmpty()) {
