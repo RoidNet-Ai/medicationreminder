@@ -28,6 +28,10 @@ val admobAppId: String =
     (System.getenv("ADMOB_APP_ID_ANDROID")
         ?: (project.findProperty("ADMOB_APP_ID_ANDROID") as String?)
         ?: run {
+            // Conditional on purpose. Twenty-five apps in this fleet have no AdMob record
+            // yet, so a missing id there would stop every build of every variant with nothing
+            // to put in its place; the test publisher is what lets those apps build at all.
+            // Where the repo carries its own id the fallback is gone and a missing id throws.
                 // Google's test publisher is only ever a debug or proof fallback. A release
                 // build that resolves to it ships test ads, earns nothing and looks fine, so
                 // it fails here unless the build explicitly opts in. Pass -PallowTestAdmob=true
