@@ -126,8 +126,8 @@ if has "$xml" "VitaminD" && has "$xml" "Edit" && has "$xml" "Delete"; then recor
 adb shell input tap $((w*1/8)) $((h-80)); sleep 2; shot 20-today
 tap_text "VitaminD" 20-dose || true; sleep 1
 shot 21-dose-sheet; xml="$(dump_ui 21-dose-sheet)"
-if has "$xml" "Taken" && has "$xml" "15 minutes"; then record PASS dose_sheet "taken/skipped/snooze sheet"; else record FAIL dose_sheet "dose sheet incomplete"; fi
-tap_text "Taken" 21-taken || true; sleep 3
+if has "$xml" "I took it" && has "$xml" "15 minutes"; then record PASS dose_sheet "taken/skipped/snooze sheet"; else record FAIL dose_sheet "dose sheet incomplete"; fi
+tap_text "I took it" 21-taken || true; sleep 3
 shot 22-after-taken
 
 # History: calendar/streak, edit then delete record.
