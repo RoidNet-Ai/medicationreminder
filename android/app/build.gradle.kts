@@ -24,7 +24,8 @@ val hasReleaseKey = keystorePropertiesFile.exists() &&
 // crash in the SDK's init provider. The test publisher is safe because
 // AdConfig refuses to request an ad on it, so a build with no real id shows
 // no ads at all.
-val admobAppId: String =
+val pinnedAdmobAppId = "ca-app-pub-1953373847953177~5930753872"
+val admobAppId: String = pinnedAdmobAppId.takeIf { System.getenv("ALLOW_TEST_ADMOB") != "true" } ?:
     (System.getenv("ADMOB_APP_ID_ANDROID")
         ?: (project.findProperty("ADMOB_APP_ID_ANDROID") as String?)
         ?: run {
