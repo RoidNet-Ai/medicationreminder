@@ -69,7 +69,10 @@ Future<void> _sweep(WidgetTester tester, String lang) async {
         await tester.pump(const Duration(milliseconds: 300));
         Object? error;
         while ((error = tester.takeException()) != null) {
-          final text = (error is FlutterErrorDetails ? '${error.exception} || ${error.informationCollector?.call().map((d) => d.toStringDeep()).join(' || ')} || ${error.stack}' : '$error').split('\n').take(30).join(' | ');
+          final diag = error is FlutterError
+              ? error.diagnostics.map((d) => d.toStringDeep()).join(' || ')
+              : '';
+          final text = '$error || $diag'.split('\n').take(40).join(' | ');
           failures.add('${entry.key} @${width.toInt()} x$scale $lang: $text');
         }
         await tester.pumpWidget(const SizedBox.shrink());
