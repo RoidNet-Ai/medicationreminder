@@ -72,7 +72,7 @@ Future<void> _sweep(WidgetTester tester, String lang) async {
           final diag = error is FlutterError
               ? error.diagnostics.map((d) => d.toStringDeep()).join(' || ')
               : '';
-          final text = '$error || $diag'.split('\n').take(40).join(' | ');
+          final text = '$error || $diag'.split('\n').where((l) => l.contains('creator') || l.contains('RenderFlex') || l.contains('constraints') || l.contains('size:')).take(20).join(' | ');
           failures.add('${entry.key} @${width.toInt()} x$scale $lang: $text');
         }
         await tester.pumpWidget(const SizedBox.shrink());
