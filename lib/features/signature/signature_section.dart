@@ -5,7 +5,6 @@ import '../../core/state/app_state.dart';
 import '../medicines/dose_plan.dart';
 import '../medicines/medicine_store.dart';
 import '../medicines/reminders.dart';
-import '../../core/widgets/medicine_art.dart';
 import '../../core/review_prompt.dart';
 import 'package:clock/clock.dart';
 
