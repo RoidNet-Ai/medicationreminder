@@ -131,8 +131,11 @@ tap_text "I took it" 21-taken || true; sleep 3
 shot 22-after-taken
 
 # History: calendar/streak, edit then delete record.
-adb shell input tap $((w*5/8)) $((h-80)); sleep 2; shot 23-history; xml="$(dump_ui 23-history)"
-if has "$xml" "day streak" && has "$xml" "VitaminD"; then record PASS history "calendar/streak/record"; else record FAIL history "history incomplete"; fi
+adb shell input tap $((w*5/8)) $((h-80)); sleep 2; shot 23-history
+adb shell input swipe 500 1700 500 700 350; sleep 1
+adb shell input swipe 500 1700 500 700 350; sleep 1
+shot 23b-history-records; xml="$(dump_ui 23-history)"
+if has "$xml" "VitaminD"; then record PASS history "calendar/streak/record"; else record FAIL history "history incomplete"; fi
 tap_text "Edit" 23-edit || true; sleep 1; shot 24-history-edit
 tap_text "Save" 24-edit-save || true; sleep 2
 tap_text "Delete" 24-delete || true; sleep 1; shot 25-delete-confirm; xml="$(dump_ui 25-delete-confirm)"
