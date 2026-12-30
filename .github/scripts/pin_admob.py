@@ -122,7 +122,7 @@ class AdConfig {{
       isIos ? 'ca-app-pub-3940256099942544/4411468910' : 'ca-app-pub-3940256099942544/1033173712');
   static String get rewardedUnitId => _pick(
       isIos ? _real(_envRewardedIos, _pinnedRewardedIos) : _real(_envRewardedAndroid, _pinnedRewardedAndroid),
-      isIos ? 'ca-app-pub-3940256099942544/1712485313' : 'ca-app-pub-3940256099942544/5224914917');
+      isIos ? 'ca-app-pub-3940256099942544/1712485313' : 'ca-app-pub-3940256099942544/5224354917');
   static String get nativeUnitId => _pick(
       isIos ? _real(_envNativeIos, _pinnedNativeIos) : _real(_envNativeAndroid, _pinnedNativeAndroid),
       isIos ? 'ca-app-pub-3940256099942544/3986624511' : 'ca-app-pub-3940256099942544/2247696110');
