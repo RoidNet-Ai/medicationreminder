@@ -60,10 +60,12 @@ def plan(profile, lang, frame_cfg):
     caption = cap_en if lang == "en" else cap_ar
     cap = cap_for(profile, lang, capture, caption, name)
     # card_h = crop_h * screen_w * phone_scale / w, and card_h <= cap
-    # Three rows of headroom: the renderer rounds the card's height and refuses a
-    # crop that lands one pixel over the cap, which is a build that stops on
-    # arithmetic rather than on art.
-    max_rows = int(cap * w / (pr["screen_w"] * pr["phone_scale"])) - 3
+    # 45 rows of headroom, not three. Three stopped the renderer refusing a crop
+    # one pixel over the cap, and the frames still shipped a sliced row: a crop
+    # that ends within a few rows of its blank band's edge puts that band's
+    # neighbour inside the card's bleed. The headroom is padded back in the band's
+    # own colour, which is the card's own paper.
+    max_rows = int(cap * w / (pr["screen_w"] * pr["phone_scale"])) - 45
     all_bands = bands(ink)
     if not offset:
         # Cut under the app bar: the first blank band below the screen's own top
@@ -75,7 +77,12 @@ def plan(profile, lang, frame_cfg):
         floor = getattr(cfg, "MIN_OFFSET", {}).get((profile, capture), 60)
         below = [r for r in all_bands if r[0] > floor and (r[1] - r[0] + 1) >= 40]
         offset = below[0][0] if below else 0
-    rs = [r for r in all_bands if r[0] > offset + 200]
+    # RULES.md 19: canvas2 sizes the card's cap with a bleed past the canvas edge
+    # (31px on a phone profile, 48px on the tablet one), so the crop owes that
+    # many capture rows of paper under its last ink or the canvas cuts the row.
+    bleed = int(30 * pr["W"] / 1290)
+    reserve = int(-(-bleed // (pr["screen_w"] * pr["phone_scale"] / w))) + 6
+    rs = [r for r in all_bands if r[0] > offset + 200 and (r[1] - r[0] + 1) >= reserve]
     # the band whose END is the tallest crop still inside the cap, and which is
     # at least 13 rows clear of ink on both sides (band length is that clearance)
     fit = [r for r in rs if r[0] - offset <= max_rows]
@@ -86,7 +93,7 @@ def plan(profile, lang, frame_cfg):
     # Crop into the blank band as far as the cap allows: the band is empty, so
     # extending the crop inside it adds no content and the card reaches the
     # canvas's edge instead of stopping above it.
-    cut = min(offset + max_rows, best[1] + 1)
+    cut = min(offset + max_rows, best[0] + reserve)
     return offset, cut, max_rows, cut - offset
 
 
