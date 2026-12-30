@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n/strings.dart';
 import '../../core/monetize/ad_banner.dart';
+import '../../core/monetize/ads_init.dart';
 import '../../core/monetize/fullscreen_ads.dart';
 import '../../core/monetize/rewarded_ad.dart';
 import '../../core/state/app_state.dart';
@@ -50,8 +51,15 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       });
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      FullscreenAds.preload();
-      RewardedAds.preload();
+      void preloadOnce() {
+        if (!AdsInit.adsReady.value) return;
+        AdsInit.adsReady.removeListener(preloadOnce);
+        FullscreenAds.preload();
+        RewardedAds.preload();
+      }
+
+      AdsInit.adsReady.addListener(preloadOnce);
+      preloadOnce();
     });
   }
 

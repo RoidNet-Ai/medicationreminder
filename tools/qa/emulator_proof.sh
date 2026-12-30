@@ -33,8 +33,9 @@ for n in root.iter('node'):
     if sys.argv[2] in v:
       m=re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]',n.get('bounds') or '')
       if m:
-        x1,y1,x2,y2=map(int,m.groups()); hits.append(((x1+x2)//2,(y1+y2)//2))
-if hits: print(hits[0][0],hits[0][1])
+        x1,y1,x2,y2=map(int,m.groups()); hits.append((0 if n.get('clickable')=='true' else 1,len(v),(x1+x2)//2,(y1+y2)//2))
+if hits:
+  hits.sort(); print(hits[0][2],hits[0][3])
 else: sys.exit(1)
 PY
 }
@@ -167,7 +168,7 @@ close_fullscreen resume
 adb shell input tap $((w*3/8)) $((h-80)); sleep 2
 adb shell input keyevent 4; sleep 2; shot 30-tab-back-home; xml="$(dump_ui 30-tab-back-home)"
 if has "$xml" "Today"; then record PASS tab_back_home "back from tab returned home"; else record FAIL tab_back_home "home not shown"; fi
-adb shell input keyevent 4; shot 31-double-back-first
+adb shell input keyevent 4; sleep 1; shot 31-double-back-first
 xml="$(dump_ui 31-double-back-first)"
 if has "$xml" "Press back again to exit"; then record PASS double_back_first "notice visible, still home"; else record FAIL double_back_first "notice not verified"; fi
 sleep 1; adb shell input keyevent 4; sleep 2; shot 32-double-back-exit
