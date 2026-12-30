@@ -432,6 +432,7 @@ class _DoseRow extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: Semantics(
+        container: true,
         button: true,
         label: '${row.medicine} ${row.clock} $state',
         child: InkWell(
