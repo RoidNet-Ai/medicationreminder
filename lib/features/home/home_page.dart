@@ -140,15 +140,15 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                 NavigationDestination(
                     icon: const Icon(Icons.medication_outlined),
                     selectedIcon: const Icon(Icons.medication),
-                    label: _t('Medicines', 'الأدوية')),
+                    label: _t('Medicines', 'أدوية')),
                 NavigationDestination(
                     icon: const Icon(Icons.calendar_month_outlined),
                     selectedIcon: const Icon(Icons.calendar_month),
-                    label: _t('History', 'السجل')),
+                    label: _t('History', 'سجل')),
                 NavigationDestination(
                     icon: const Icon(Icons.settings_outlined),
                     selectedIcon: const Icon(Icons.settings),
-                    label: _t('Settings', 'الإعدادات')),
+                    label: _t('Settings', 'ضبط')),
               ],
             ),
           ],

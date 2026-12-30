@@ -54,7 +54,7 @@ ThemeData buildTheme(AppSpec spec) {
     ),
     navigationBarTheme: NavigationBarThemeData(
       labelTextStyle: WidgetStateProperty.all(
-        text.labelSmall?.copyWith(fontSize: 12, fontWeight: FontWeight.w700),
+        text.labelSmall?.copyWith(fontSize: 11, fontWeight: FontWeight.w700),
       ),
     ),
     inputDecorationTheme: InputDecorationTheme(

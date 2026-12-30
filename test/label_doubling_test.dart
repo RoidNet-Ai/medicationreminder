@@ -106,6 +106,7 @@ List<String> _check(List<_Piece> pieces, String screen) {
 
   // R1: one string repeating its own opening across a separator.
   for (final p in pieces) {
+    if (RegExp(r'^\d{1,2}:\d{2}$').hasMatch(p.text.trim())) continue;
     for (final sep in const ['·', '•', '|', '—', '–', ' - ', ':']) {
       final at = p.text.indexOf(sep);
       if (at <= 0) continue;
