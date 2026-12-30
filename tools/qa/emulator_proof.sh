@@ -61,6 +61,7 @@ shot 01-launcher; xml="$(dump_ui 01-launcher)"
 if ! has "$xml" "Medication"; then
   size0="$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1)"; w0="${size0%x*}"; h0="${size0#*x}"
   adb shell input swipe $((w0/2)) $((h0*3/4)) $((w0/2)) $((h0/4)) 350; sleep 2
+  adb shell input swipe $((w0/2)) $((h0*3/4)) $((w0/2)) $((h0/2)) 350; sleep 2
   shot 01b-launcher-drawer; xml="$(dump_ui 01b-launcher-drawer)"
 fi
 if has "$xml" "Medication"; then record PASS launcher_icon "launcher label found, icon in screenshot"; else record FAIL launcher_icon "label not in launcher dump"; fi

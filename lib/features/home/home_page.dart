@@ -97,7 +97,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     _lastBack = now;
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-        content: Text('اضغط مرة ثانية للخروج\nPress back again to exit'),
+        content: Semantics(liveRegion: true, label: 'اضغط مرة ثانية للخروج Press back again to exit', child: Text('اضغط مرة ثانية للخروج\nPress back again to exit')),
         duration: Duration(seconds: 2),
       ),
     );
