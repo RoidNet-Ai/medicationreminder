@@ -68,6 +68,8 @@ final _entriesEn = [
   // breakfast time printed "0 / 4" over every frame - a zero on the store page.
   _dose('2026-12-22', 'Metformin 500', '08:00'),
   _dose('2026-12-22', 'Vitamin D', '09:00'),
+  _dose('2026-12-21', 'Metformin 500', '08:00'),
+  _dose('2026-12-21', 'Metformin 500', '20:00'),
   _dose('2026-12-20', 'Metformin 500', '08:00'),
   _dose('2026-12-20', 'Vitamin D', '09:00'),
   _entry('2026-12-19', 'Metformin 500', 2, 0, 2, 'ok', 'After breakfast and dinner.'),
@@ -83,6 +85,8 @@ final _entriesEn = [
 final _entriesAr = [
   _dose('2026-12-22', 'ميتفورمين 500', '08:00'),
   _dose('2026-12-22', 'فيتامين د', '09:00'),
+  _dose('2026-12-21', 'ميتفورمين 500', '08:00'),
+  _dose('2026-12-21', 'ميتفورمين 500', '20:00'),
   _dose('2026-12-20', 'ميتفورمين 500', '08:00'),
   _dose('2026-12-20', 'فيتامين د', '09:00'),
   _entry('2026-12-19', 'ميتفورمين 500', 2, 0, 2, 'ok', 'بعد الفطور والعشاء.'),
@@ -219,10 +223,13 @@ void main() {
   ];
   for (final layout in layouts) {
   for (final arabic in [false, true]) {
+    // The medicines page draws the store it is handed, and a store that was
+    // never loaded draws the empty note - the first shoot shipped that frame.
+    MedicineStore? loaded;
     final screens = <String, Widget Function(AppState)>{
       'home': (s) => HomePage(state: s),
-      'medicines': (s) => MedicinesPage(store: MedicineStore(), arabic: arabic),
-      'medicines_add': (s) => MedicinesPage(store: MedicineStore(), arabic: arabic),
+      'medicines': (s) => MedicinesPage(store: loaded!, arabic: arabic),
+      'medicines_add': (s) => MedicinesPage(store: loaded!, arabic: arabic),
       'log': (s) => LogPage(state: s),
       'program': (s) => ProgramPage(state: s),
       'report': (s) => ReportPage(state: s),
@@ -237,6 +244,13 @@ void main() {
     // A screen that only exists after a tap is opened here, on the real widget,
     // rather than drawn twice: the dialog is the app's own add form.
     final afterPump = <String, Future<void> Function(WidgetTester)>{
+      'log': (tester) async {
+        // The form at the top of this page is empty by definition - a blank dose
+        // count and a zero on the side-effect scale - and an empty form is not a
+        // store frame. The history under it is the record the app is for.
+        await tester.drag(find.byType(ListView).first, const Offset(0, -860));
+        await tester.pump(const Duration(milliseconds: 400));
+      },
       'medicines_add': (tester) async {
         await tester.tap(find.text(arabic ? 'أضف دواءً' : 'Add a medicine').first);
         await tester.pump(const Duration(milliseconds: 600));
@@ -258,6 +272,11 @@ void main() {
         debugDisableShadows = false; // real soft shadows, not solid shapes
         addTearDown(() => debugDisableShadows = true);
         final state = await _boot(arabic: arabic);
+        if (entry.key.startsWith('medicines')) {
+          final store = MedicineStore();
+          await store.load();
+          loaded = store;
+        }
         tester.view.physicalSize = layout.size;
         tester.view.devicePixelRatio = layout.ratio;
         addTearDown(tester.view.resetPhysicalSize);
