@@ -83,24 +83,46 @@ class _TodayPageState extends State<TodayPage> {
       if (!Billing.isPro.value)
         Card(
           color: Theme.of(context).colorScheme.secondaryContainer,
-          child: ListTile(
-            leading: const Icon(Icons.play_circle_outline, size: 32),
-            title: Text(
-                _t('Watch an ad: +2 medicines for 7 days',
-                    'شاهد إعلانًا: دواءان إضافيان لمدة 7 أيام'),
-                style: const TextStyle(fontWeight: FontWeight.w700)),
-            subtitle: Text(_t('You can do this before the free limit.',
-                'يمكنك فعل ذلك قبل بلوغ الحد المجاني.')),
-            trailing: TextButton(
-              onPressed: () async {
-                final earned = await RewardedAds.show();
-                if (!mounted) return;
-                if (earned) {
-                  await store.grantRewardedSlots();
-                  if (mounted) setState(() {});
-                }
-              },
-              child: Text(_t('Watch', 'شاهد')),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Icon(Icons.play_circle_outline, size: 32),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                              _t('Watch an ad: +2 medicines for 7 days',
+                                  'شاهد إعلانًا: دواءان إضافيان لمدة 7 أيام'),
+                              style: const TextStyle(
+                                  fontSize: 17, fontWeight: FontWeight.w700)),
+                          const SizedBox(height: 4),
+                          Text(_t('You can do this before the free limit.',
+                              'يمكنك فعل ذلك قبل بلوغ الحد المجاني.')),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                FilledButton(
+                  onPressed: () async {
+                    final earned = await RewardedAds.show();
+                    if (!mounted) return;
+                    if (earned) {
+                      await store.grantRewardedSlots();
+                      if (mounted) setState(() {});
+                    }
+                  },
+                  child: Text(_t('Watch', 'شاهد')),
+                ),
+              ],
             ),
           ),
         ),
