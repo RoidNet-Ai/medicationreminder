@@ -431,7 +431,10 @@ class _DoseRow extends StatelessWidget {
     };
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
-      child: InkWell(
+      child: Semantics(
+        button: true,
+        label: '${row.medicine} ${row.clock} $state',
+        child: InkWell(
         borderRadius: BorderRadius.circular(12),
         onTap: onTap,
         child: Padding(
@@ -518,6 +521,7 @@ class _DoseRow extends StatelessWidget {
               ),
             ],
           ),
+        ),
         ),
       ),
     );
