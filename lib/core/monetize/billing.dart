@@ -61,8 +61,10 @@ class Billing {
     if (!configured) return const [];
     try {
       final offerings = await Purchases.getOfferings();
-      final offering = offerings.getOffering(IapConfig.defaultOfferingId) ??
-          offerings.current;
+      final offering = discount
+          ? offerings.getOffering(IapConfig.discountOfferingId)
+          : (offerings.getOffering(IapConfig.defaultOfferingId) ??
+              offerings.current);
       final available = offering?.availablePackages ?? const <Package>[];
       Package? match(String id) {
         for (final p in available) {

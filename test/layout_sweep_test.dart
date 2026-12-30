@@ -8,7 +8,9 @@ import 'package:medicationreminder/data/app_spec.dart';
 import 'package:medicationreminder/features/about/about_page.dart';
 import 'package:medicationreminder/features/clinic/clinic_sheet_page.dart';
 import 'package:medicationreminder/features/guide/guide_page.dart';
+import 'package:medicationreminder/features/history/history_page.dart';
 import 'package:medicationreminder/features/home/home_page.dart';
+import 'package:medicationreminder/features/home/today_page.dart';
 import 'package:medicationreminder/features/log/log_page.dart';
 import 'package:medicationreminder/features/medicines/medicine_store.dart';
 import 'package:medicationreminder/features/medicines/medicines_page.dart';
@@ -51,6 +53,8 @@ Future<void> _sweep(WidgetTester tester, String lang) async {
     'programme': () => ProgramPage(state: state),
     'clinic': () => ClinicSheetPage(state: state),
     'medicines': () => MedicinesPage(store: store, arabic: lang == 'ar'),
+    'today': () => Scaffold(body: TodayPage(state: state, store: store, onTab: (_) {})),
+    'history': () => HistoryPage(state: state, store: store),
   };
 
   final failures = <String>[];

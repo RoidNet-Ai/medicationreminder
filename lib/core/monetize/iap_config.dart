@@ -16,6 +16,7 @@ class IapConfig {
 
   static const String entitlementId = 'pro';
   static const String defaultOfferingId = 'default';
+  static const String discountOfferingId = 'discount';
 
   /// Fleet naming: `pro_lifetime` on Google Play, the same id behind the bundle
   /// prefix on the App Store. Billing matches either shape.
