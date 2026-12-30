@@ -10,7 +10,7 @@ Reads captures from the app's captures_dir (store/captures here) and fonts from 
 writes the frames into --out. The repo root is found from this file's path
 (store/screenshots/tools/render.py -> three levels up), or pass --repo.
 """
-import argparse, os, subprocess, sys, tempfile
+import argparse, os, re, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -71,10 +71,14 @@ def frame(shot_cfg, lang, out, profile="apple"):
     bottom = shot_cfg[4] if len(shot_cfg) > 4 else None
     if isinstance(offset, (tuple, list)):
         offset = offset[0] if lang == "en" else offset[1]
-    # A derived offset from set_config.OFFSETS wins: it was computed from where
-    # this language's rows leave a blank band, not nudged until it looked right.
+    # The planned crop wins: cuts.py is written by plan.py from the capture's own
+    # ink bands, per store, language and layout, so no number here is nudged by
+    # eye and a re-shoot cannot leave a stale one behind.
     key = (profile, capture, "en" if lang == "en" else "ar")
-    if key in getattr(cfg, "OFFSETS", {}):
+    planned = getattr(cfg, "CUTS", {})
+    if key in planned:
+        offset, bottom = planned[key]
+    elif key in getattr(cfg, "OFFSETS", {}):
         offset = cfg.OFFSETS[key]
     # A cut can also be per store: the Play canvas is shorter than the App Store
     # one, so the same screen stops at a different row before its edge. A dict
@@ -90,9 +94,6 @@ def frame(shot_cfg, lang, out, profile="apple"):
     # built. Cropping in css px with a negative margin put the cut at a position
     # that depended on the card's scale, so the same number landed inside the
     # app's heading in one language and in the gap above it in the other.
-    # `bottom` is the matching cut at the other end, for a screen whose lower
-    # half repeats rows already shown above: the card stops where the section
-    # that would duplicate them begins.
     shift = ""
     if offset or bottom:
         from PIL import Image
@@ -101,21 +102,53 @@ def frame(shot_cfg, lang, out, profile="apple"):
         im = Image.open(src)
         im.crop((0, offset or 0, im.width, bottom or im.height)).save(cropped)
         src = cropped
-    # The card is exactly as tall as the screen it shows. Left to the canvas
-    # default it runs to the bottom edge, and a capture shorter than that leaves
-    # a strip of blank paper under the app's own tab bar.
-    from PIL import Image as _Image
-    _w, _h = _Image.open(src).size
+    name = cfg.APP["name_en"] if lang == "en" else cfg.APP["name_ar"]
+    caption = cap_en if lang == "en" else cap_ar
     pr = canvas2.PROFILES[profile]
-    _scale = pr["phone_scale"]
-    card_h = int(round(_h * pr["screen_w"] / _w * _scale))
+
+    def card_px(path):
+        from PIL import Image as _I
+        w, h = _I.open(path).size
+        return int(round(h * pr["screen_w"] * pr["phone_scale"] / w))
+
+    card_h = card_px(src)
+    # The canvas's own cap, read back from the composer rather than estimated:
+    # the cap moves with the headline, and a card sized past it is refused.
+    probe = canvas2.canvas_html(pal(), lang, name, caption, "", "",
+                                motif=cfg.APP["motif"], profile=profile)
+    m = re.search(r'data-card-cap="([0-9.]+)"', probe)
+    cap = int(float(m.group(1))) if m else None
+    if cap and card_h < cap:
+        # A card shorter than the cap leaves bare canvas under it, which reads as
+        # an unfinished frame. Pad the crop to the cap with the colour of the band
+        # it ends in (RULES.md 19): the bleed then falls inside paper, and nothing
+        # in the app is cut to buy the height.
+        from PIL import Image
+        from collections import Counter
+        im = Image.open(src).convert("RGB")
+        need = int(round((cap - card_h) * im.width / (pr["screen_w"] * pr["phone_scale"])))
+        tail = list(im.crop((0, max(0, im.height - 10), im.width, im.height)).getdata())
+        colour = Counter(tail).most_common(1)[0][0]
+        padded = os.path.join(tempfile.gettempdir(),
+                              "pad_%s_%s_%s.png" % (capture, lang, profile))
+        out_im = Image.new("RGB", (im.width, im.height + need), colour)
+        out_im.paste(im, (0, 0))
+        out_im.save(padded)
+        src = padded
+        card_h = card_px(src)
+        # Rounding can land a row over the cap; take the padding back a row at a
+        # time rather than refuse a frame whose art is right.
+        for _ in range(4):
+            if card_h <= cap:
+                break
+            out_im = out_im.crop((0, 0, out_im.width, out_im.height - 1))
+            out_im.save(padded)
+            card_h = card_px(src)
     # The capture is drawn at the width the profile expects: 396 logical px for a
     # phone capture, 1032 for a tablet one. A fixed width drew the tablet capture
     # as a postage stamp in the corner of its own card.
     inner = ("<div style='%sline-height:0'><img src='file://%s' "
              "style='display:block;width:%dpx'></div>" % (shift, src, pr["screen_w"]))
-    name = cfg.APP["name_en"] if lang == "en" else cfg.APP["name_ar"]
-    caption = cap_en if lang == "en" else cap_ar
     html = canvas2.canvas_html(pal(), lang, name, caption, "", inner,
                                motif=cfg.APP["motif"], profile=profile, phone_h=card_h)
     size = (canvas2.PROFILES[profile]["W"], canvas2.PROFILES[profile]["H"])
@@ -162,14 +195,63 @@ h1{font-size:%dpx;font-weight:800;line-height:1.14;letter-spacing:-.01em}
         icon(MOTIFS.get(cfg.APP["motif"], "list"), 26, "#fff"), name, promise, src)
     shot(html, os.path.join(out_dir, lang, "feature.png"), (1024, 500))
 
-    claim = cfg.SEARCH["claim_en"] if lang == "en" else cfg.SEARCH["claim_ar"]
-    inner = "<div style='line-height:0'><img src='file://%s' style='display:block;width:396px'></div>" % src
-    html = canvas2.canvas_html(p, lang, name, claim, "", inner, motif=cfg.APP["motif"],
-                               phone_top=cfg.SEARCH["phone_top"],
-                               headline_size=cfg.SEARCH["headline_size"])
-    os.makedirs(os.path.join(os.path.dirname(out_dir), "search-ads", lang), exist_ok=True)
-    shot(html, os.path.join(os.path.dirname(out_dir), "search-ads", lang, "search.png"),
-         cfg.SEARCH["size"])
+    # The two large creatives are their own compositions at their own sizes, not
+    # the phone canvas enlarged: App Store Connect asks for 3840x2560 for the
+    # search ad and 3840x1646 for the product-page header.
+    banner(lang, os.path.join(os.path.dirname(out_dir), "search-ads", lang, "search.png"),
+           cfg.SEARCH["size"], cfg.SEARCH["claim_en"], cfg.SEARCH["claim_ar"],
+           head_px=int(cfg.SEARCH["size"][1] * 0.105), phone_frac=0.84)
+    banner(lang, os.path.join(os.path.dirname(out_dir), "header", lang, "header.png"),
+           cfg.HEADER["size"], cfg.HEADER["promise_en"], cfg.HEADER["promise_ar"],
+           head_px=int(cfg.HEADER["size"][1] * 0.128), phone_frac=0.86)
+
+
+def banner(lang, path, size, text_en, text_ar, head_px, phone_frac=0.86):
+    """One large creative: brand line, one headline, and a real capture in a card.
+
+    Written with f-strings rather than %-formatting: the first version mixed %d
+    and %s and the arguments slid one place, so the headline printed the app's
+    name and the card drew no image at all.
+    """
+    W, H = size
+    s = W / 1024.0
+    p = pal()
+    rtl = lang == "ar"
+    fam = "'Almarai', sans-serif" if rtl else "'Noto Sans', 'Almarai', sans-serif"
+    name = cfg.APP["name_en"] if lang == "en" else cfg.APP["name_ar"]
+    headline = text_en if lang == "en" else text_ar
+    src = capture_path(cfg.SEARCH["capture"], lang)
+    ph_h = int(H * phone_frac)
+    ph_w = int(ph_h * 1170.0 / 2900.0)
+    inset = int(96 * s)
+    text_w = int(W * 0.44)
+    kicker_gap = int(22 * s)
+    icon_px = int(46 * s)
+    brand_px = int(30 * s)
+    html = f"""<!doctype html><html lang="{lang}" dir="{'rtl' if rtl else 'ltr'}"><head>
+<meta charset="utf-8"><style>{fonts_css(rtl)}
+*{{margin:0;padding:0;box-sizing:border-box}}
+body{{width:{W}px;height:{H}px;overflow:hidden;font-family:{fam}}}
+.g{{position:relative;width:{W}px;height:{H}px;overflow:hidden;
+  background:linear-gradient(140deg,{p.primary} 0%,{p.deep} 64%,{darken(p.deep, 0.22)} 100%);color:#fff}}
+.txt{{position:absolute;inset-inline-start:{inset}px;top:0;bottom:0;width:{text_w}px;
+  display:flex;flex-direction:column;justify-content:center}}
+.kicker{{display:flex;flex-direction:row;align-items:center;gap:{kicker_gap}px;margin-bottom:{int(34 * s)}px}}
+.icon{{width:{icon_px}px;height:{icon_px}px;border-radius:{int(15 * s)}px;background:rgba(255,255,255,.18);
+  display:flex;align-items:center;justify-content:center;flex:0 0 auto}}
+.name{{font-size:{brand_px}px;font-weight:700;letter-spacing:.02em;color:rgba(255,255,255,.95);
+  white-space:nowrap}}
+h1{{font-size:{head_px}px;font-weight:800;line-height:1.12;letter-spacing:-.01em}}
+.dev{{position:absolute;inset-inline-end:{inset}px;top:{int(H * 0.07)}px;width:{ph_w}px;height:{ph_h}px;
+  border-radius:{int(30 * s)}px;overflow:hidden;background:{p.paper};
+  box-shadow:0 {int(40 * s)}px {int(90 * s)}px rgba(0,0,0,.35)}}
+.dev img{{display:block;width:{ph_w}px}}
+</style></head><body><div class="g">
+<div class="txt"><div class="kicker"><div class="icon">{icon(MOTIFS.get(cfg.APP["motif"], "list"), int(26 * s), "#fff")}</div>
+<span class="name">{name}</span></div><h1>{headline}</h1></div>
+<div class="dev"><img src="file://{src}"></div>
+</div></body></html>"""
+    return shot(html, path, (W, H))
 
 
 def check_freshness(root):

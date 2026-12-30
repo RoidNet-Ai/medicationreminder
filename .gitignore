@@ -49,3 +49,6 @@ app.*.map.json
 
 # internal generator metadata
 meta.json
+
+# chrome writes the page it screenshots next to the frame; it is not art
+store/screenshots/**/*.html

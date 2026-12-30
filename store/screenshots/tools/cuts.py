@@ -1,0 +1,63 @@
+# -*- coding: utf-8 -*-
+"""Every frame's crop, measured on the captures themselves.
+
+Written by plan.py --write from each capture's own ink bands: the
+offset is the blank band under the app bar, the cut is the last blank
+band that still fits the canvas cap for that caption. Do not edit by
+hand; re-run plan.py after a re-shoot.
+"""
+
+CUTS = {
+    ("apple", "home", "en"): (119, 2310),
+    ("apple", "report", "en"): (119, 2310),
+    ("apple", "program", "en"): (105, 2296),
+    ("apple", "clinic", "en"): (119, 2289),
+    ("apple", "medicines", "en"): (119, 2310),
+    ("apple", "medicines_add", "en"): (119, 2248),
+    ("apple", "log", "en"): (1124, 2866),
+    ("apple", "guide", "en"): (105, 2296),
+    ("apple", "settings", "en"): (119, 2310),
+    ("apple", "home", "ar"): (125, 2276),
+    ("apple", "report", "ar"): (125, 2303),
+    ("apple", "program", "ar"): (125, 2285),
+    ("apple", "clinic", "ar"): (125, 2290),
+    ("apple", "medicines", "ar"): (125, 2316),
+    ("apple", "medicines_add", "ar"): (125, 2316),
+    ("apple", "log", "ar"): (1126, 2807),
+    ("apple", "guide", "ar"): (119, 2310),
+    ("apple", "settings", "ar"): (124, 2315),
+    ("play", "home", "en"): (119, 1812),
+    ("play", "report", "en"): (119, 1812),
+    ("play", "program", "en"): (105, 1798),
+    ("play", "clinic", "en"): (119, 1812),
+    ("play", "medicines", "en"): (119, 1812),
+    ("play", "medicines_add", "en"): (119, 1812),
+    ("play", "log", "en"): (1124, 2804),
+    ("play", "guide", "en"): (105, 1798),
+    ("play", "home", "ar"): (125, 1818),
+    ("play", "report", "ar"): (125, 1818),
+    ("play", "program", "ar"): (125, 1818),
+    ("play", "clinic", "ar"): (125, 1780),
+    ("play", "medicines", "ar"): (125, 1818),
+    ("play", "medicines_add", "ar"): (125, 1818),
+    ("play", "log", "ar"): (1126, 2807),
+    ("play", "guide", "ar"): (119, 1812),
+    ("ipad", "home", "en"): (79, 2692),
+    ("ipad", "report", "en"): (78, 2739),
+    ("ipad", "program", "en"): (70, 2740),
+    ("ipad", "clinic", "en"): (79, 2749),
+    ("ipad", "medicines", "en"): (78, 2748),
+    ("ipad", "medicines_add", "en"): (79, 2749),
+    ("ipad", "log", "en"): (943, 2752),
+    ("ipad", "guide", "en"): (70, 2714),
+    ("ipad", "settings", "en"): (79, 2749),
+    ("ipad", "home", "ar"): (84, 2692),
+    ("ipad", "report", "ar"): (84, 2739),
+    ("ipad", "program", "ar"): (83, 2752),
+    ("ipad", "clinic", "ar"): (84, 2752),
+    ("ipad", "medicines", "ar"): (84, 2752),
+    ("ipad", "medicines_add", "ar"): (84, 2752),
+    ("ipad", "log", "ar"): (962, 2752),
+    ("ipad", "guide", "ar"): (79, 2716),
+    ("ipad", "settings", "ar"): (82, 2752),
+}
