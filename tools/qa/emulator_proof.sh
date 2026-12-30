@@ -157,6 +157,9 @@ adb shell input tap $((w*1/8)) $((h-80)); sleep 2
 adb shell input swipe 500 1600 500 700 350; sleep 1
 shot 28-home-rewarded; xml="$(dump_ui 28-home-rewarded)"
 if has "$xml" "Watch an ad"; then record PASS rewarded_entry "rewarded entry visible"; else record FAIL rewarded_entry "rewarded entry not found"; fi
+tap_text "Watch" 28-watch || true; sleep 8
+shot 28b-rewarded-shown
+close_fullscreen rewarded
 adb shell input swipe 500 700 500 1700 350; sleep 1
 
 # Warm resume app-open attempt.
