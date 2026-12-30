@@ -65,7 +65,7 @@ Future<void> _sweep(WidgetTester tester, String lang) async {
         await tester.pump(const Duration(milliseconds: 300));
         Object? error;
         while ((error = tester.takeException()) != null) {
-          final text = '$error'.split('\n').first;
+          final text = '$error'.split('\n').take(14).join(' | ');
           failures.add('${entry.key} @${width.toInt()} x$scale $lang: $text');
         }
         await tester.pumpWidget(const SizedBox.shrink());
