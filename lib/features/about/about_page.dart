@@ -46,16 +46,62 @@ class AboutPage extends StatelessWidget {
           Text('${spec.name(lang)} · ${spec.packageId}',
               style: Theme.of(context).textTheme.bodySmall),
           const SizedBox(height: 20),
+          if (lang == 'ar')
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.chat_outlined),
+              title: const Text('تواصل معنا'),
+              subtitle: const Text('واتساب'),
+              onTap: () async {
+                final uri = Uri.tryParse(AppConfig.getWhatsappUrl('ar'));
+                if (uri != null) {
+                  await launchUrl(uri, mode: LaunchMode.externalApplication);
+                }
+              },
+            )
+          else ...[
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.mail_outline),
+              title: const Text('Email support'),
+              subtitle: const Text(AppConfig.supportEmail),
+              onTap: () => launchUrl(
+                  Uri.parse('mailto:${AppConfig.supportEmail}'),
+                  mode: LaunchMode.externalApplication),
+            ),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.chat_outlined),
+              title: const Text('WhatsApp support'),
+              onTap: () async {
+                final uri = Uri.tryParse(AppConfig.getWhatsappSupportUrl());
+                if (uri != null) {
+                  await launchUrl(uri, mode: LaunchMode.externalApplication);
+                }
+              },
+            ),
+          ],
           ListTile(
             contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.chat_outlined),
-            title: Text(t('contact', lang), maxLines: 2, overflow: TextOverflow.ellipsis),
-            subtitle: Text(AppConfig.developerName, maxLines: 2, overflow: TextOverflow.ellipsis),
-            onTap: () async {
-              final uri = Uri.tryParse(AppConfig.getWhatsappUrl(lang));
-              if (uri == null) return;
-              await launchUrl(uri, mode: LaunchMode.externalApplication);
-            },
+            leading: const Icon(Icons.language),
+            title: Text(AppConfig.developerName),
+            subtitle: const Text('roidnet.com'),
+            onTap: () => launchUrl(Uri.parse(AppConfig.website),
+                mode: LaunchMode.externalApplication),
+          ),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.privacy_tip_outlined),
+            title: Text(lang == 'ar' ? 'سياسة الخصوصية' : 'Privacy policy'),
+            onTap: () => launchUrl(Uri.parse(AppConfig.privacyUrl),
+                mode: LaunchMode.externalApplication),
+          ),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.description_outlined),
+            title: Text(lang == 'ar' ? 'شروط الاستخدام' : 'Terms of use'),
+            onTap: () => launchUrl(Uri.parse(AppConfig.termsUrl),
+                mode: LaunchMode.externalApplication),
           ),
           const SizedBox(height: 8),
           Text(t('sources', lang), style: Theme.of(context).textTheme.titleMedium),

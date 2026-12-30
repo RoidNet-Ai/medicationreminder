@@ -129,12 +129,53 @@ class ReminderService {
       // time: two medicines with the same name at the same time used to hash to
       // one id, and the second alarm silently replaced the first.
       var next = 1;
+      final today = clock.now();
       for (final medicine in medicines) {
-        for (final raw in medicine.times) {
-          final parsed = parseClock(raw);
-          if (parsed == null) continue;
-          await _scheduleOne(medicine, parsed.$1, parsed.$2,
-              arabic: arabic, id: next++);
+        if (medicine.archived) continue;
+        // Fourteen concrete days cover daily, weekday and interval plans
+        // without pretending a repeating alarm knows the weekday rule.
+        for (var offset = 0; offset < 14; offset++) {
+          final day = DateTime(today.year, today.month, today.day)
+              .add(Duration(days: offset));
+          for (final raw in medicine.timesForDay(day)) {
+            final parsed = parseClock(raw);
+            if (parsed == null) continue;
+            final when = DateTime(
+                day.year, day.month, day.day, parsed.$1, parsed.$2);
+            if (!when.isAfter(today)) continue;
+            await _scheduleOne(medicine, parsed.$1, parsed.$2,
+                arabic: arabic, id: next++, onDay: day);
+          }
+        }
+        if (medicine.lowStock) {
+          await _scheduleNotice(
+            id: next++,
+            title: arabic
+                ? 'المخزون قليل: ${medicine.name}'
+                : 'Low stock: ${medicine.name}',
+            body: arabic
+                ? 'بقي ${medicine.stock} فقط. رتّب التجديد في وقت يناسبك.'
+                : 'Only ${medicine.stock} left. Arrange a refill when it suits you.',
+            when: DateTime(today.year, today.month, today.day, 9)
+                .add(const Duration(days: 1)),
+          );
+        }
+        final expiry = DateTime.tryParse(medicine.expiry ?? '');
+        if (expiry != null) {
+          final warn = DateTime(expiry.year, expiry.month, expiry.day, 9)
+              .subtract(const Duration(days: 7));
+          if (warn.isAfter(today)) {
+            await _scheduleNotice(
+              id: next++,
+              title: arabic
+                  ? 'قرب انتهاء ${medicine.name}'
+                  : '${medicine.name} expires soon',
+              body: arabic
+                  ? 'تاريخ الانتهاء الذي كتبته بعد 7 أيام.'
+                  : 'The expiry date you entered is in 7 days.',
+              when: warn,
+            );
+          }
         }
       }
     } catch (error) {
@@ -220,11 +261,51 @@ class ReminderService {
     }
   }
 
+  Future<bool> snooze(String medicineName, {required bool arabic, int minutes = 15}) async {
+    await start();
+    if (!_started) return false;
+    final granted = await _askPermission();
+    if (!granted) return false;
+    final when = tz.TZDateTime.now(tz.local).add(Duration(minutes: minutes));
+    await _plugin.zonedSchedule(
+      id: 900000 + (medicineName.hashCode.abs() % 90000),
+      title: arabic ? 'موعد $medicineName' : 'Time for $medicineName',
+      body: arabic ? 'هذا تذكيرك المؤجل. افتح التطبيق لتسجيل الجرعة.' : 'This is your snoozed reminder. Open the app to log the dose.',
+      payload: 'snooze|$medicineName',
+      scheduledDate: when,
+      notificationDetails: _details(),
+      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+    );
+    return true;
+  }
+
+  Future<void> _scheduleNotice({
+    required int id,
+    required String title,
+    required String body,
+    required DateTime when,
+  }) async {
+    final zoned = _zoneKnown
+        ? tz.TZDateTime(tz.local, when.year, when.month, when.day, when.hour,
+            when.minute)
+        : tz.TZDateTime.from(when.subtract(clock.now().timeZoneOffset), tz.UTC);
+    await _plugin.zonedSchedule(
+      id: id,
+      title: title,
+      body: body,
+      payload: 'notice',
+      scheduledDate: zoned,
+      notificationDetails: _details(),
+      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+    );
+  }
+
   Future<void> _scheduleOne(Medicine medicine, int hour, int minute,
-      {required bool arabic, required int id}) async {
+      {required bool arabic, required int id, DateTime? onDay}) async {
     final now = clock.now();
-    var local = DateTime(now.year, now.month, now.day, hour, minute);
-    if (!local.isAfter(now)) {
+    final base = onDay ?? now;
+    var local = DateTime(base.year, base.month, base.day, hour, minute);
+    if (onDay == null && !local.isAfter(now)) {
       local = local.add(const Duration(days: 1));
     }
     // With the device's own zone name the alarm follows the wall clock. Without
@@ -259,8 +340,8 @@ class ReminderService {
       // notification that can arrive a few minutes late is worth far more than
       // one the store would not ship. The screen says so.
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-      // Every day at this clock time, which is what a medicine schedule is.
-      matchDateTimeComponents: DateTimeComponents.time,
+      // Concrete dates above carry weekday and interval rules honestly.
+      matchDateTimeComponents: onDay == null ? DateTimeComponents.time : null,
     );
   }
 

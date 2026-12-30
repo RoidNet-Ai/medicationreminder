@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../core/l10n/arabic.dart';
 import '../../core/l10n/digits.dart';
@@ -253,7 +253,7 @@ class _ReportPageState extends State<ReportPage> {
                             const SizedBox(height: 4),
                             Text(
                               ar
-                                  ? 'هذه أوقات مضت ولم يُسجَّل لها شيء. سجّلها من الخط الزمني، أو تجاهلها إن كنت لا تتذكر.'
+                                  ? 'هذه أوقات مضت ولا تسجيل لها. سجّلها من «اليوم» إن تذكرتها.'
                                   : 'These times have passed with nothing logged. Record them from the timeline, or leave them if you do not remember.',
                               style: Theme.of(context).textTheme.bodySmall,
                             ),
@@ -282,14 +282,10 @@ class _ReportPageState extends State<ReportPage> {
                 const SizedBox(height: 12),
                 FilledButton.tonalIcon(
                   onPressed: () async {
-                    await Clipboard.setData(
-                      ClipboardData(text: _lines(summary, ar).join('\n')),
-                    );
-                    if (!context.mounted) return;
-                    ScaffoldMessenger.of(context)
-                        .showSnackBar(SnackBar(content: Text(t('saved', lang))));
+                    await SharePlus.instance.share(
+                        ShareParams(text: _lines(summary, ar).join('\n')));
                   },
-                  icon: const Icon(Icons.copy_all_outlined),
+                  icon: const Icon(Icons.share_outlined),
                   label: Text(t('share_report', lang)),
                 ),
                 const SizedBox(height: 12),

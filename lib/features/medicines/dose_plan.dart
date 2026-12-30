@@ -27,6 +27,11 @@ class RailDose {
     required this.rule,
     required this.planned,
     this.entry,
+    this.medicineId = '',
+    this.profileId = 'me',
+    this.colorIndex = 0,
+    this.form = 'tablet',
+    this.doseText = '', 
   });
 
   final int hour;
@@ -42,6 +47,11 @@ class RailDose {
   /// The entry that answers this dose, when one does. The rail offers to undo
   /// it, and undo has to remove this exact entry rather than the newest one.
   final LogEntry? entry;
+  final String medicineId;
+  final String profileId;
+  final int colorIndex;
+  final String form;
+  final String doseText;
 
   String get clock => formatClock(hour, minute);
 
@@ -155,7 +165,7 @@ DayDoseMatch matchDayDoses({
   };
 
   final planned = <(int, int)>[];
-  for (final raw in medicine.times) {
+  for (final raw in medicine.timesForDay(day)) {
     final parsed = parseClock(raw);
     if (parsed != null) planned.add(parsed);
   }
@@ -283,8 +293,9 @@ List<RailDose> buildRail({
   final consumed = <LogEntry>{};
 
   for (final medicine in medicines) {
+    if (medicine.archived) continue;
     final plannedTimes = <(int, int)>[];
-    for (final raw in medicine.times) {
+    for (final raw in medicine.timesForDay(today)) {
       final parsed = parseClock(raw);
       if (parsed != null) plannedTimes.add(parsed);
     }
@@ -313,6 +324,11 @@ List<RailDose> buildRail({
         rule: medicine.rule,
         planned: true,
         entry: answer?.entry,
+        medicineId: medicine.stableId,
+        profileId: medicine.profileId,
+        colorIndex: medicine.colorIndex,
+        form: medicine.form,
+        doseText: medicine.doseText,
       ));
     }
   }
@@ -358,7 +374,7 @@ List<RailDose> buildRail({
   }
   final keys = <LogEntry, String>{};
   for (final medicine in medicines) {
-    if (medicine.times.isEmpty) continue;
+    if (medicine.archived || medicine.times.isEmpty) continue;
     for (final dayEntries in byDay.values) {
       final day = DateTime(
         dayEntries.first.date.year,

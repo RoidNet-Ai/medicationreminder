@@ -1,7 +1,7 @@
 name: medicationreminder
 description: "Medication reminder and dose log: schedules, missed-dose rules, side-effect notes, caregiver list. Offline, English and Arabic."
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.1.0+2
 
 environment:
   sdk: ^3.14.0
@@ -18,6 +18,8 @@ dependencies:
   flutter_timezone: ^5.1.1
   timezone: ^0.11.2
   flutter_local_notifications: ^23.2.0
+  in_app_review: ^2.0.11
+  share_plus: ^13.3.1
 
 dev_dependencies:
   flutter_test:

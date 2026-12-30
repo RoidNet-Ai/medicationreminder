@@ -2,6 +2,7 @@
     <!-- Ads and purchases need a connection: the app requests a banner
          and reads the store. Nothing the person logs leaves the device. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="com.google.android.gms.permission.AD_ID"/>
     <!-- A dose reminder is a notification the phone itself fires, at the
          minute it was set for, with the app closed and after a reboot.
          Nothing is sent anywhere: there is no server and no caregiver

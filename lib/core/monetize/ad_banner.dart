@@ -6,7 +6,7 @@ import 'ads_init.dart';
 import 'billing.dart';
 import '../state/capture.dart';
 
-/// The one banner in the app, pinned under the home screen.
+/// Banner above the compact bottom bar.
 ///
 /// Renders nothing at all — no grey box, no reserved height — unless the SDK
 /// initialised, a unit id is configured, the ad loaded and the person is not
@@ -41,7 +41,15 @@ class _AdBannerState extends State<AdBanner> {
   }
 
   void _onChange() {
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    if (Billing.isPro.value) {
+      _ad?.dispose();
+      _ad = null;
+      _loaded = false;
+    } else {
+      _load();
+    }
+    setState(() {});
   }
 
   void _load() {
@@ -52,16 +60,15 @@ class _AdBannerState extends State<AdBanner> {
       request: AdRequest(nonPersonalizedAds: AdConfig.nonPersonalized),
       listener: BannerAdListener(
         onAdLoaded: (_) {
+          debugPrint('${AdsInit.logTag}: banner loaded');
           if (!mounted) return;
           setState(() => _loaded = true);
         },
         onAdFailedToLoad: (ad, error) {
+          // Load once per screen session; no retry loop.
           ad.dispose();
           if (!mounted) return;
-          setState(() {
-            _ad = null;
-            _loaded = false;
-          });
+          setState(() => _loaded = false);
         },
       ),
     );

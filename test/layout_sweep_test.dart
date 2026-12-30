@@ -8,10 +8,13 @@ import 'package:medicationreminder/data/app_spec.dart';
 import 'package:medicationreminder/features/about/about_page.dart';
 import 'package:medicationreminder/features/clinic/clinic_sheet_page.dart';
 import 'package:medicationreminder/features/guide/guide_page.dart';
+import 'package:medicationreminder/features/history/history_page.dart';
 import 'package:medicationreminder/features/home/home_page.dart';
+import 'package:medicationreminder/features/home/today_page.dart';
 import 'package:medicationreminder/features/log/log_page.dart';
 import 'package:medicationreminder/features/medicines/medicine_store.dart';
 import 'package:medicationreminder/features/medicines/medicines_page.dart';
+import 'package:medicationreminder/features/signature/signature_section.dart';
 import 'package:medicationreminder/features/program/program_page.dart';
 import 'package:medicationreminder/features/report/report_page.dart';
 import 'package:medicationreminder/features/settings/settings_page.dart';
@@ -51,6 +54,18 @@ Future<void> _sweep(WidgetTester tester, String lang) async {
     'programme': () => ProgramPage(state: state),
     'clinic': () => ClinicSheetPage(state: state),
     'medicines': () => MedicinesPage(store: store, arabic: lang == 'ar'),
+    'today': () => Scaffold(body: TodayPage(state: state, store: store, onTab: (_) {})),
+    'history': () => HistoryPage(state: state, store: store),
+    'signature': () => Scaffold(
+          body: ListView(padding: const EdgeInsets.all(16), children: [
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: SignatureSection(state: state, store: store),
+              ),
+            ),
+          ]),
+        ),
   };
 
   final failures = <String>[];
@@ -65,7 +80,10 @@ Future<void> _sweep(WidgetTester tester, String lang) async {
         await tester.pump(const Duration(milliseconds: 300));
         Object? error;
         while ((error = tester.takeException()) != null) {
-          final text = '$error'.split('\n').first;
+          final diag = error is FlutterError
+              ? error.diagnostics.map((d) => d.toStringDeep()).join(' || ')
+              : '';
+          final text = '$error || $diag'.split('\n').where((l) => l.contains('creator') || l.contains('RenderFlex') || l.contains('constraints') || l.contains('size:')).take(20).join(' | ');
           failures.add('${entry.key} @${width.toInt()} x$scale $lang: $text');
         }
         await tester.pumpWidget(const SizedBox.shrink());
@@ -123,7 +141,7 @@ void main() {
 
     // Words that are addresses rather than prose: a domain, a package id, and
     // the abbreviations the content itself uses.
-    final allowed = <String>{'GOS', 'FODMAP', 'NHS', 'FDA', 'WHO', 'NICE', 'MHRA', 'RoidNet'};
+    final allowed = <String>{'GOS', 'FODMAP', 'NHS', 'FDA', 'WHO', 'NICE', 'MHRA', 'RoidNet', 'English'};
     final latin = RegExp(r'[A-Za-z]{4,}');
     final failures = <String>[];
 

@@ -1,83 +1,84 @@
-# Store copy: Pill Schedule & Dose Log
+# Store copy: Medication Reminder: Pill Log
 
-Copy is final for both stores. Nothing here is uploaded: the repo only holds the text.
+Nothing here is uploaded before Muhammad's APK test and his upload order.
 
 ## English
 
-- App name (23 chars): Pill Schedule & Dose Log
-- App Store subtitle (22 chars): Doses, rules and a log
-- Play short description (71 chars): Dose schedule, missed-dose rules and a log you can hand to your doctor.
+- App name: Medication Reminder: Pill Log
+- App Store subtitle: Never miss a dose time
+- Play short description: Dose reminders, stock alerts and a clear record. English and Arabic.
 - Keywords: medication reminder, pill reminder, medication tracker, dose log, pill alarm, medicine reminder
 
 Full description:
 
-Pill Schedule & Dose Log keeps your medicines in one place and keeps the record honest.
+Medication Reminder: Pill Log reminds you at each dose time and keeps a clear record.
 
-Add each medicine once: name, strength, times, and whether it is taken with food. The app shows what is due today and what you have already taken, and it records every dose, including the missed ones, because a log that only shows perfect days is useless to a doctor.
+Add a medicine one question at a time: who it is for, name and strength, form and color, daily or chosen days or every few hours or only when needed, times, stock and expiry, and the late-dose rule your doctor or pharmacist gave you.
 
-For every medicine you store the missed-dose rule your pharmacist gave you, so a late night is not a guess. The guide covers the practical questions: what to do about a double dose, which side effects are worth writing down, how to handle fasting, travel across time zones, surgery and pregnancy, and what a caregiver should watch.
+See today's doses, tap Taken or Skipped, or ask for another reminder in 15 minutes. History shows a calendar, your day streak and every record, and you can edit or delete any record. Search, archive, export a backup and import it later. Low stock and expiry warnings help you refill in time.
 
-Everything stays on your phone. There is no account and no cloud: everything you log stays on the phone, and the app works with no connection. The app carries one non-personalised banner ad, and the lifetime purchase removes it.
+Free: 5 medicines, reminders, today and history. Watch an ad to add 2 more medicines for 7 days. Pro removes ads and limits and adds more people and the appointment sheet.
 
-English and Arabic, with full right-to-left layout.
+The free version shows non-personalised ads. No account. Medicines and records stay on this phone unless you copy a backup.
 
-This app is a reminder and a record. It is not a medical device, it does not set doses, and it does not replace your prescriber or pharmacist.
+This app only reminds you and keeps your record. It is not a medical device. It does not diagnose, choose a dose, or advise treatment. Follow your doctor or pharmacist.
+
+Terms of Use (EULA): https://roidnet.com/links/app-terms.html
+Privacy Policy: https://roidnet.com/links/app-privacy.html
 
 ## Arabic
 
-- App name (25 chars): جدول الحبوب وسجل الجرعات
-- App Store subtitle (17 chars): جرعات وقواعد وسجل
-- Play short description (56 chars): جدول الجرعات وقواعد الجرعة الفائتة وسجل تعرضه على طبيبك.
+- App name: منبه الدواء: سجل الجرعات
+- App Store subtitle: لا تنسَ وقت جرعتك
+- Play short description: تذكير بالجرعات وتنبيه بالمخزون وسجل واضح. بالعربية والإنجليزية.
 - Keywords: تذكير الدواء, تذكير الحبوب, سجل الأدوية, منبه الدواء, جدول الجرعات
 
 Full description:
 
-جدول الحبوب وسجل الجرعات يجمع أدويتك في مكان واحد ويحفظ سجلاً صادقاً.
+منبه الدواء: سجل الجرعات يذكّرك في كل وقت جرعة ويحفظ سجلًا واضحًا.
 
-أضف كل دواء مرة واحدة: الاسم والتركيز والمواعيد وهل يُؤخذ مع الطعام. يعرض التطبيق ما هو مستحق اليوم وما أخذته فعلاً، ويسجّل كل جرعة بما فيها الفائتة، لأن سجلاً يُظهر الأيام المثالية فقط لا يفيد الطبيب.
+أضف الدواء بسؤال واحد في كل صفحة: لمن هو، الاسم والتركيز، الشكل واللون، كل يوم أو أيام محددة أو كل بضع ساعات أو عند الحاجة فقط، المواعيد، المخزون وتاريخ الانتهاء، وقاعدة التأخر التي أعطاك إياها الطبيب أو الصيدلي.
 
-لكل دواء تحفظ القاعدة التي أعطاك إياها الصيدلي عن الجرعة الفائتة، حتى لا يتحول تأخر المساء إلى تخمين. ويشرح الدليل المسائل العملية: ماذا تفعل عند الجرعة المزدوجة، وأي الأعراض الجانبية يستحق التدوين، وكيف تتعامل مع الصيام والسفر بين المناطق الزمنية والجراحة والحمل، وما يجب أن يراقبه من يساعدك.
+اعرف جرعات اليوم، واضغط «أخذتها» أو «تخطيتها»، أو اطلب تذكيرًا آخر بعد 15 دقيقة. يعرض السجل تقويمًا وأيامك المتتالية وكل تسجيل، ويمكنك تعديل أي تسجيل أو حذفه. ابحث وأرشف وانسخ نسخة احتياطية واستوردها لاحقًا. ينبّهك التطبيق عند قلة المخزون وقبل انتهاء الدواء.
 
-كل شيء يبقى على هاتفك. لا حساب ولا سحابة ولا تحليلات، ويعمل دون اتصال. يحمل التطبيق إعلاناً واحداً غير مخصص، والشراء لمرة واحدة يزيله.
+المجاني: 5 أدوية وتذكير وجرعات اليوم والسجل. شاهد إعلانًا لإضافة دواءين لمدة 7 أيام. تزيل النسخة الكاملة الإعلانات والحدود وتضيف أشخاصًا أكثر وورقة الموعد.
 
-بالعربية والإنجليزية مع دعم كامل للاتجاه من اليمين إلى اليسار.
+تعرض النسخة المجانية إعلانات غير مخصصة. بلا حساب. تبقى الأدوية والسجلات على هذا الهاتف ما لم تنسخ نسخة احتياطية.
 
-هذا التطبيق تذكير وسجل، وليس جهازاً طبياً، ولا يحدد الجرعات ولا يستبدل طبيبك أو الصيدلي.
+هذا التطبيق يذكّرك فقط ويحفظ سجلك. ليس جهازًا طبيًا. لا يشخّص، ولا يختار جرعة، ولا ينصح بعلاج. اتبع طبيبك أو الصيدلي.
 
-## Screenshot plan (phone, 8 shots per language)
+شروط الاستخدام: https://roidnet.com/links/app-terms.html
+سياسة الخصوصية: https://roidnet.com/links/app-privacy.html
 
-- Today's doses, with the taken and missed marks visible
-- A medicine card showing strength, times and the with-food note
-- The missed-dose rule screen for one medicine
-- The dose log with a week of entries, including two missed
-- The side-effect note screen with a recorded entry
-- The dose summary ready to copy for a doctor
-- The caregiver page with the emergency list
-- Settings with the language switch and the offline note
+## Screenshot headlines
+
+Apple 10 per locale/size, Play 8 per language, feature graphic per language.
+Headlines, simple Fusha and English, Latin digits, no price/free/discount words:
+
+1. Never miss a dose time / لا تنسَ وقت جرعتك
+2. One question at a time / سؤال واحد في كل صفحة
+3. Daily, chosen days, or every few hours / كل يوم أو أيام محددة أو كل بضع ساعات
+4. Taken, skipped, or remind me later / أخذتها أو تخطيتها أو ذكّرني لاحقًا
+5. Stock and expiry warnings / تنبيه بالمخزون وتاريخ الانتهاء
+6. Calendar and day streak / التقويم والأيام المتتالية
+7. For you and your family / لك ولعائلتك
+8. Your record stays on your phone / سجلك يبقى على هاتفك
+9. Edit or delete any record / عدّل أي تسجيل أو احذفه
+10. English and Arabic / بالعربية والإنجليزية
 
 ## Store declarations
 
-Health apps declaration: this is a reminder and logging app, not a medical device, and it makes no diagnostic or treatment claim. Data safety: all data stays on device; nothing collected, nothing shared.
-Contains ads: yes, one banner, non-personalised (no profile, no tracking).
-In-app purchases: yes, one lifetime product (Pro) that removes the ads and opens the appointment sheet.
-Tracking: no. ATT prompt: none, because nothing is tracked across apps or sites.
-Privacy policy required before upload.
+Health declaration: reminder and record only, not a medical device, no diagnosis or treatment claim.
+Contains ads: yes, banner, interstitial, app open, native and rewarded, non-personalised.
+Tracking: no. No ATT prompt.
+Data: medicines and records stay on device; ad and purchase SDKs collect the standard not-linked types declared in the privacy manifest and Data Safety CSV.
+In-app purchases: pro_weekly, pro_monthly, pro_yearly, pro_lifetime, pro_yearly_discount, pro_lifetime_discount.
+Contact email: info@roidnet.com. Website: https://roidnet.com
 
-## App Store: promotional text
+## App Review notes draft
 
-### Promotional text (limit 170, changeable without a new build)
-
-    EN  What is due today, what you took, and the missed-dose rule your pharmacist gave you, in one honest log.
-    AR  ما يحين اليوم، وما أخذته، وقاعدة الجرعة الفائتة من صيدليك، في سجل واحد صادق.
-
-## Links both stores require on the listing
-
-The per-app pages, not the fleet page: a listing must point at a page that
-names the app and its package. The fleet page carries the same text and the
-list of every app, and it is what the per-app page points to at the end.
-
-    EN  Privacy policy: https://roidnet-ai.github.io/roidnet-dashboard/legal/apps/medicationreminder/privacy/en/
-        Terms of use:   https://roidnet-ai.github.io/roidnet-dashboard/legal/apps/medicationreminder/terms/en/
-
-    AR  سياسة الخصوصية: https://roidnet-ai.github.io/roidnet-dashboard/legal/apps/medicationreminder/privacy/ar/
-        شروط الاستخدام: https://roidnet-ai.github.io/roidnet-dashboard/legal/apps/medicationreminder/terms/ar/
+Purpose: medication reminders and a dose record for adults and caregivers.
+Access: add a medicine from Medicines with the one-question wizard; Today logs Taken/Skipped/snooze; History shows calendar/streak and edit/delete; Settings has language, backup export/import, restore and contact.
+Paid content: Pro removes ads and medicine/profile limits and opens the appointment sheet. Free core reminders and logging remain available. Discount products are shown only after closing the first paywall.
+External services: RevenueCat for purchases, Google Mobile Ads for non-personalised ads. No account, no server for medicines or records, no AI, no tracking, no ATT.
+Regional differences: Arabic UI shows a WhatsApp contact button; English UI shows support email first. Content and reminders are otherwise the same.

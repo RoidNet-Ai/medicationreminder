@@ -170,6 +170,8 @@ class AppState extends ChangeNotifier {
     await _prefs?.remove(_stepsKey);
     _flags = {};
     await _prefs?.remove(_flagsKey);
+    _exampleCleared = true;
+    await _prefs?.setBool(_exampleKey, true);
     notifyListeners();
   }
 

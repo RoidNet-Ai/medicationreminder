@@ -95,8 +95,13 @@ void main() {
     expect(all.contains('أرغب في الاستفسار عن خدمات تطوير التطبيقات'),
         isTrue,
         reason: 'approved Arabic WhatsApp message missing');
-    expect(all.contains('inquire about custom app development'), isTrue,
-        reason: 'approved English WhatsApp message missing');
+    // Contact by market (2026-12-18): English leads with support email and
+    // WhatsApp is support only, never a development-services pitch.
+    expect(all.contains('info@roidnet.com'), isTrue,
+        reason: 'English support email missing');
+    expect(all.contains('I need help with the Medication Reminder app'),
+        isTrue,
+        reason: 'English WhatsApp support message missing');
     expect(all.contains('ملاحظات تطبيق'), isFalse,
         reason: 'app-notes WhatsApp message is forbidden');
   });
