@@ -19,8 +19,17 @@ class IapConfig {
 
   /// Fleet naming: `pro_lifetime` on Google Play, the same id behind the bundle
   /// prefix on the App Store. Billing matches either shape.
+  static const String weekly = 'pro_weekly';
+  static const String monthly = 'pro_monthly';
+  static const String yearly = 'pro_yearly';
   static const String lifetime = 'pro_lifetime';
-  static const List<String> productIds = [lifetime];
+  static const String yearlyDiscount = 'pro_yearly_discount';
+  static const String lifetimeDiscount = 'pro_lifetime_discount';
+  static const List<String> productIds = [weekly, monthly, yearly, lifetime];
+  static const List<String> discountProductIds = [
+    yearlyDiscount,
+    lifetimeDiscount,
+  ];
 
   static const String _androidKey = String.fromEnvironment('RC_ANDROID_KEY');
   static const String _iosKey = String.fromEnvironment('RC_IOS_KEY');

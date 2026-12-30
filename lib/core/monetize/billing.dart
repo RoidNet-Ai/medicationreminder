@@ -56,7 +56,7 @@ class Billing {
   /// The packages the paywall can show. Empty when billing is unconfigured or
   /// the store has nothing yet; the paywall then says purchases are not
   /// available rather than inventing a price.
-  static Future<List<Package>> packages() async {
+  static Future<List<Package>> packages({bool discount = false}) async {
     if (debugPackages != null) return debugPackages!;
     if (!configured) return const [];
     try {
@@ -77,7 +77,8 @@ class Billing {
       }
 
       return [
-        for (final id in IapConfig.productIds)
+        for (final id
+            in discount ? IapConfig.discountProductIds : IapConfig.productIds)
           if (match(id) != null) match(id)!,
       ];
     } catch (e) {

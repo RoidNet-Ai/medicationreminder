@@ -117,10 +117,11 @@ AdherenceSummary buildAdherence({
   final seen = <LogEntry>{};
 
   for (final medicine in medicines) {
-    final times = medicine.times.length;
-    if (times == 0) continue;
+    if (medicine.archived) continue;
     for (var i = 0; i < days; i++) {
       final day = start.add(Duration(days: i));
+      final times = medicine.timesForDay(day).length;
+      if (times == 0) continue;
       final key = day.toIso8601String();
       dueByMedicine[medicine.name] = (dueByMedicine[medicine.name] ?? 0) + times;
       dueByDay[key] = (dueByDay[key] ?? 0) + times;

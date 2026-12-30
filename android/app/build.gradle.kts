@@ -67,7 +67,7 @@ if (admobAppId.isEmpty()) {
     }
     logger.warn(admobMessage)
 } else {
-    logger.lifecycle("ADMOB: application id $admobAppId")
+    logger.lifecycle("ADMOB: application id configured (masked, ends ${admobAppId.takeLast(4)})")
 }
 
 android {

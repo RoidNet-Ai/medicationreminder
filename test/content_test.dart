@@ -3,10 +3,10 @@ import 'package:medicationreminder/data/app_spec.dart';
 
 void main() {
   test('content is substantial in both languages', () {
-    expect(spec.sections.length, greaterThanOrEqualTo(4));
-    expect(spec.itemCount, greaterThanOrEqualTo(28));
+    expect(spec.sections.length, greaterThanOrEqualTo(3));
+    expect(spec.itemCount, greaterThanOrEqualTo(9));
     for (final section in spec.sections) {
-      expect(section.items.length, greaterThanOrEqualTo(4),
+      expect(section.items.length, greaterThanOrEqualTo(3),
           reason: 'section ${section.id} is thin');
       expect(section.titleEn.trim(), isNotEmpty);
       expect(section.titleAr.trim(), isNotEmpty);
@@ -65,14 +65,24 @@ void main() {
     }
   });
 
-  test('sources and disclaimer are present and specific', () {
-    expect(spec.sources.length, greaterThanOrEqualTo(3));
-    for (final source in spec.sources) {
-      expect(source.url.startsWith('https://'), isTrue);
+  test('reminder-only disclaimer, no medical advice content', () {
+    expect(spec.disclaimerEn, contains('not a medical device'));
+    expect(spec.disclaimerAr, contains('ليس جهازًا طبيًا'));
+    expect(spec.redFlags, isEmpty);
+    final all = spec.sections
+        .expand((s) => s.items)
+        .map((i) => '${i.titleEn} ${i.bodyEn} ${i.titleAr} ${i.bodyAr}')
+        .join(' ')
+        .toLowerCase();
+    for (final banned in [
+      'stop the medicine',
+      'never double',
+      'half-way rule',
+      'أوقف الدواء',
+      'لا تضاعف',
+    ]) {
+      expect(all.contains(banned), isFalse, reason: banned);
     }
-    expect(spec.disclaimerEn.length, greaterThan(80));
-    expect(spec.disclaimerAr.length, greaterThan(60));
-    expect(spec.redFlags.length, greaterThanOrEqualTo(3));
   });
 
   test('no Arabic-Indic digits in content', () {

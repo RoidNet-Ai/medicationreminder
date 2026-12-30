@@ -5,6 +5,8 @@ import '../../core/state/app_state.dart';
 import '../medicines/dose_plan.dart';
 import '../medicines/medicine_store.dart';
 import '../medicines/reminders.dart';
+import '../../core/widgets/medicine_art.dart';
+import '../../core/review_prompt.dart';
 import 'package:clock/clock.dart';
 
 /// Today's dose timeline: the day as a rail, built from the times set on the
@@ -17,24 +19,28 @@ import 'package:clock/clock.dart';
 /// used to say "missed" and leave the person to find the log form and type the
 /// medicine's name back in.
 class SignatureSection extends StatefulWidget {
-  const SignatureSection({super.key, required this.state});
+  const SignatureSection({super.key, required this.state, this.store, this.onLogged});
 
   final AppState state;
+  final MedicineStore? store;
+  final VoidCallback? onLogged;
 
   @override
   State<SignatureSection> createState() => _SignatureSectionState();
 }
 
 class _SignatureSectionState extends State<SignatureSection> {
-  final MedicineStore _store = MedicineStore();
+  late final MedicineStore _store = widget.store ?? MedicineStore();
   bool _showAll = false;
 
   @override
   void initState() {
     super.initState();
-    _store.load().then((_) {
-      if (mounted) setState(() {});
-    });
+    if (!_store.loaded) {
+      _store.load().then((_) {
+        if (mounted) setState(() {});
+      });
+    }
     ReminderService.openedDose.addListener(_onReminderOpened);
   }
 
@@ -65,7 +71,9 @@ class _SignatureSectionState extends State<SignatureSection> {
     return state.showExample
         ? _exampleRail(state.lang == 'ar')
         : buildRail(
-            medicines: _store.items,
+            medicines: _store.activeItems
+                .where((m) => m.profileId == _store.selectedProfileId)
+                .toList(),
             entries: state.entries,
             now: clock.now(),
           );
@@ -80,12 +88,19 @@ class _SignatureSectionState extends State<SignatureSection> {
       date: clock.now(),
       values: {
         'medicine': row.medicine,
+        'medicineId': row.medicineId,
+        'profileId': row.profileId,
         'dose': row.key,
         'taken': taken ? 1 : 0,
         'missed': taken ? 0 : 1,
       },
     );
     await widget.state.addEntry(entry);
+    if (taken && row.medicineId.isNotEmpty) {
+      await _store.decrementStock(row.medicineId);
+    }
+    widget.onLogged?.call();
+    if (taken) ReviewPrompt.maybeAskAfterValueMoment();
     if (!mounted) return;
     setState(() {});
     ScaffoldMessenger.of(context).showSnackBar(
@@ -133,9 +148,9 @@ class _SignatureSectionState extends State<SignatureSection> {
               const SizedBox(height: 6),
               Text(
                 switch (row.status) {
-                  DoseStatus.taken => ar ? 'مسجّلة كمتناولة' : 'Logged as taken',
+                  DoseStatus.taken => ar ? 'مسجلة: أُخذت' : 'Logged as taken',
                   DoseStatus.missed =>
-                    ar ? 'فائتة، لم يُسجَّل لها شيء' : 'Missed, nothing logged',
+                    ar ? 'فائتة، لا تسجيل لها' : 'Missed, nothing logged',
                   DoseStatus.due => ar ? 'حان وقتها الآن' : 'Due now',
                   DoseStatus.upcoming => ar ? 'لم يحن بعد' : 'Not due yet',
                 },
@@ -176,6 +191,25 @@ class _SignatureSectionState extends State<SignatureSection> {
                 },
                 icon: const Icon(Icons.skip_next_outlined),
                 label: Text(ar ? 'تخطّيتها' : 'I skipped it'),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                onPressed: () async {
+                  Navigator.of(sheetContext).pop();
+                  final ok = await ReminderService.instance
+                      .snooze(row.medicine, arabic: ar);
+                  if (!mounted) return;
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                      content: Text(ok
+                          ? (ar
+                              ? 'سنذكّرك بعد 15 دقيقة.'
+                              : 'We will remind you in 15 minutes.')
+                          : (ar
+                              ? 'الإشعارات متوقفة. اسمح بها من إعدادات الهاتف.'
+                              : 'Notifications are off. Allow them in phone settings.'))));
+                },
+                icon: const Icon(Icons.snooze_outlined),
+                label: Text(ar ? 'ذكّرني بعد 15 دقيقة' : 'Remind me in 15 minutes'),
               ),
               if (row.logged) ...[
                 const SizedBox(height: 8),
@@ -229,7 +263,7 @@ class _SignatureSectionState extends State<SignatureSection> {
                   color: scheme.errorContainer,
                 ),
                 child: Text(
-                  ar ? 'فائتة ${lat(missed)}' : '$missed missed',
+                  ar ? '${lat(missed)} فائتة' : '$missed missed',
                   style: Theme.of(context)
                       .textTheme
                       .labelSmall
@@ -240,7 +274,7 @@ class _SignatureSectionState extends State<SignatureSection> {
             // A slash between numbers reorders in a right-to-left line, so
             // Arabic gets the word.
             Text(
-              ar ? '${lat(taken)} من ${lat(total)}' : '$taken / $total',
+              ar ? 'أُخذت ${lat(taken)} من ${lat(total)}' : '$taken / $total',
               style: Theme.of(context).textTheme.titleMedium,
             ),
           ],
@@ -248,8 +282,8 @@ class _SignatureSectionState extends State<SignatureSection> {
         const SizedBox(height: 4),
         Text(
           ar
-              ? 'كل جرعة في مواعيدك تظهر على الخط الزمني. اضغط جرعة لتسجيلها، أو اضغط ✓ لتسجيلها مباشرة'
-              : 'Every dose at your times appears on the rail. Tap a dose to open it, or tap ✓ to log it right away',
+              ? 'جرعات اليوم هنا. اضغط جرعة لتسجيلها.'
+              : 'Today\'s doses are here. Tap a dose to log it.',
           style: Theme.of(context).textTheme.bodySmall,
         ),
         const SizedBox(height: 12),
@@ -300,8 +334,14 @@ class _SignatureSectionState extends State<SignatureSection> {
           for (final row in visible) _DoseRow(
             row: row,
             arabic: ar,
-            onTap: () => _openDose(row),
-            onTake: () => _log(row, taken: true),
+            onTap: () {
+              if (!state.showExample) _openDose(row);
+            },
+            onTake: () {
+              if (!state.showExample && !row.logged) {
+                _log(row, taken: true);
+              }
+            },
           ),
         if (rows.length > visible.length || _showAll && rows.length > 8)
           Align(

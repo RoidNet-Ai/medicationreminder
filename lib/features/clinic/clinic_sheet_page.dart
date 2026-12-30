@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n/digits.dart';
@@ -98,8 +99,7 @@ class _ClinicSheetPageState extends State<ClinicSheetPage> {
     }
     lines
       ..add('')
-      ..add(spec.disclaimer(lang))
-      ..add('RoidNet · roidnet.com');
+      ..add(spec.disclaimer(lang));
     return lines;
   }
 
@@ -204,8 +204,8 @@ class _ClinicSheetPageState extends State<ClinicSheetPage> {
                     padding: const EdgeInsets.all(16),
                     child: Text(
                       lang == 'ar'
-                          ? 'لا تسجيلات بعد. سجّل يوماً من شاشة السجل وسيظهر هنا كصف في الجدول.'
-                          : 'Nothing recorded yet. Log a day from the log screen and it appears here as a row in the table.',
+                          ? 'لا يوجد تسجيل بعد. سجّل جرعة وستظهر هنا.'
+                          : 'Nothing recorded yet. Log a dose and it appears here.',
                       style: const TextStyle(height: 1.5),
                     ),
                   ),
@@ -221,12 +221,10 @@ class _ClinicSheetPageState extends State<ClinicSheetPage> {
               const SizedBox(height: 12),
               FilledButton.tonalIcon(
                 onPressed: () async {
-                  await Clipboard.setData(ClipboardData(text: lines.join('\n')));
-                  if (!context.mounted) return;
-                  ScaffoldMessenger.of(context)
-                      .showSnackBar(SnackBar(content: Text(t('saved', lang))));
+                  await SharePlus.instance
+                      .share(ShareParams(text: lines.join('\n')));
                 },
-                icon: const Icon(Icons.copy_all_outlined),
+                icon: const Icon(Icons.share_outlined),
                 label: Text(t('share_report', lang)),
               ),
             ],

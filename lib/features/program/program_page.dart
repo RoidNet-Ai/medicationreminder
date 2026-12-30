@@ -171,7 +171,7 @@ class _ProgramPageState extends State<ProgramPage> {
                 const SizedBox(height: 12),
                 Text(
                   ar
-                      ? 'الخطة الأسبوعية هنا هي الالتزام بالجرعات، لا تمارين. سجّل من الخط الزمني في الصفحة الرئيسية.'
+                      ? 'هنا ترى جرعات الأسبوع. سجّل من «اليوم».'
                       : 'The weekly plan in this app is the doses themselves, not exercises. Log them from the timeline on the home screen.',
                   style: Theme.of(context).textTheme.bodySmall,
                 ),

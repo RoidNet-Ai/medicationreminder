@@ -1,0 +1,61 @@
+name: Emulator proof custom
+on:
+  workflow_dispatch:
+    inputs:
+      proof_test_ads:
+        description: 'Use Google test ad units (proof only, not shipped)'
+        required: false
+        default: true
+        type: boolean
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+      KEYSTORE_STORE_PASSWORD: ${{ secrets.KEYSTORE_STORE_PASSWORD }}
+      KEYSTORE_KEY_ALIAS: ${{ secrets.KEYSTORE_KEY_ALIAS }}
+      KEYSTORE_KEY_PASSWORD: ${{ secrets.KEYSTORE_KEY_PASSWORD }}
+      RC_ANDROID_KEY: ${{ secrets.RC_ANDROID_KEY }}
+      PROOF_TEST_ADS: ${{ inputs.proof_test_ads && '1' || '0' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+      - name: Build signed release APK (arm64 + x86_64)
+        run: bash tools/qa/build_release_apk.sh android-arm64,android-x64 dist/medicationreminder-proof.apk
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Emulator proof
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis_playstore
+          arch: x86_64
+          profile: pixel_6
+          ram-size: 8192M
+          emulator-boot-timeout: 900
+          disable-animations: true
+          emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash tools/qa/emulator_proof.sh dist/medicationreminder-proof.apk proof-output
+      - name: Proof summary
+        if: always()
+        run: cat proof-output/summary.txt >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: emulator-proof-custom
+          path: proof-output
+          if-no-files-found: warn

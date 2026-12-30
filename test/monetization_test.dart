@@ -13,10 +13,22 @@ void main() {
     Billing.debugPackages = null;
   });
 
-  test('no ids in the build means no ad is requested', () {
-    expect(AdConfig.isConfigured, isFalse,
-        reason: 'a build without a real banner unit id must request nothing');
-    expect(AdConfig.bannerUnitId, isEmpty);
+  test('pinned real ids configure all five formats, never test ids', () {
+    // Before the admob_pin workflow runs, ids may be empty; after it, all
+    // five must be real. Either way a test publisher id must not appear.
+    for (final id in [
+      AdConfig.bannerUnitId,
+      AdConfig.interstitialUnitId,
+      AdConfig.rewardedUnitId,
+      AdConfig.nativeUnitId,
+      AdConfig.appOpenUnitId,
+    ]) {
+      expect(id.startsWith(AdConfig.testPublisher), isFalse);
+    }
+    if (AdConfig.bannerUnitId.isNotEmpty) {
+      expect(AdConfig.isConfigured, isTrue);
+      expect(AdConfig.missingFormats, isEmpty);
+    }
   });
 
   test('the ad request is non-personalised by construction', () {
