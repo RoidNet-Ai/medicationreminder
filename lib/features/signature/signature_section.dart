@@ -67,7 +67,7 @@ class _SignatureSectionState extends State<SignatureSection> {
 
   List<RailDose> _rows() {
     final state = widget.state;
-    return state.showExample
+    return state.showExample && _store.activeItems.isEmpty
         ? _exampleRail(state.lang == 'ar')
         : buildRail(
             medicines: _store.activeItems
@@ -337,10 +337,10 @@ class _SignatureSectionState extends State<SignatureSection> {
             row: row,
             arabic: ar,
             onTap: () {
-              if (!state.showExample) _openDose(row);
+              if (_store.activeItems.isNotEmpty) _openDose(row);
             },
             onTake: () {
-              if (!state.showExample && !row.logged) {
+              if (_store.activeItems.isNotEmpty && !row.logged) {
                 _log(row, taken: true);
               }
             },
