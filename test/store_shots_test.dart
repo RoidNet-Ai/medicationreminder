@@ -20,10 +20,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:medicationreminder/core/state/app_state.dart';
+import 'package:medicationreminder/core/monetize/billing.dart';
 import 'package:medicationreminder/core/theme/app_theme.dart';
+import 'package:medicationreminder/features/clinic/clinic_sheet_page.dart';
 import 'package:medicationreminder/features/guide/guide_page.dart';
 import 'package:medicationreminder/features/home/home_page.dart';
 import 'package:medicationreminder/features/log/log_page.dart';
+import 'package:medicationreminder/features/medicines/medicine_store.dart';
+import 'package:medicationreminder/features/medicines/medicines_page.dart';
 import 'package:medicationreminder/features/program/program_page.dart';
 import 'package:medicationreminder/features/report/report_page.dart';
 import 'package:medicationreminder/features/settings/settings_page.dart';
@@ -59,6 +63,11 @@ Map<String, Object?> _dose(String date, String medicine, String clock) => {
     };
 
 final _entriesEn = [
+  // Today, at the shot's own pinned hour: the morning doses are logged and the
+  // evening is still ahead, which is the day the app is for. A capture shot at
+  // breakfast time printed "0 / 4" over every frame - a zero on the store page.
+  _dose('2026-12-22', 'Metformin 500', '08:00'),
+  _dose('2026-12-22', 'Vitamin D', '09:00'),
   _dose('2026-12-20', 'Metformin 500', '08:00'),
   _dose('2026-12-20', 'Vitamin D', '09:00'),
   _entry('2026-12-19', 'Metformin 500', 2, 0, 2, 'ok', 'After breakfast and dinner.'),
@@ -72,6 +81,8 @@ final _entriesEn = [
 ];
 
 final _entriesAr = [
+  _dose('2026-12-22', 'ميتفورمين 500', '08:00'),
+  _dose('2026-12-22', 'فيتامين د', '09:00'),
   _dose('2026-12-20', 'ميتفورمين 500', '08:00'),
   _dose('2026-12-20', 'فيتامين د', '09:00'),
   _entry('2026-12-19', 'ميتفورمين 500', 2, 0, 2, 'ok', 'بعد الفطور والعشاء.'),
@@ -134,7 +145,7 @@ String? _skipReason;
 /// the art does not accumulate age. Changing the line moves every frame that
 /// prints a date, which is the point - it is a decision made on purpose and
 /// visible in the diff.
-final DateTime kShotAt = DateTime(2026, 12, 22, 7, 0);
+final DateTime kShotAt = DateTime(2026, 12, 22, 21, 30);
 
 const _captureMode = bool.fromEnvironment('CAPTURE_MODE');
 
@@ -210,11 +221,32 @@ void main() {
   for (final arabic in [false, true]) {
     final screens = <String, Widget Function(AppState)>{
       'home': (s) => HomePage(state: s),
+      'medicines': (s) => MedicinesPage(store: MedicineStore(), arabic: arabic),
+      'medicines_add': (s) => MedicinesPage(store: MedicineStore(), arabic: arabic),
       'log': (s) => LogPage(state: s),
       'program': (s) => ProgramPage(state: s),
       'report': (s) => ReportPage(state: s),
+      'clinic': (s) => ClinicSheetPage(state: s),
       'guide': (s) => GuidePage(state: s),
       'settings': (s) => SettingsPage(state: s),
+    };
+    // Pro is a state a person reaches by buying it, and the free version's
+    // settings page carries the paywall's price line. A store frame may not
+    // print a price, so every frame in this set is shot on the paid app.
+    Billing.debugSetPro(true);
+    // A screen that only exists after a tap is opened here, on the real widget,
+    // rather than drawn twice: the dialog is the app's own add form.
+    final afterPump = <String, Future<void> Function(WidgetTester)>{
+      'medicines_add': (tester) async {
+        await tester.tap(find.text(arabic ? 'أضف دواءً' : 'Add a medicine').first);
+        await tester.pump(const Duration(milliseconds: 600));
+        final fields = find.byType(TextField);
+        await tester.enterText(fields.at(0),
+            arabic ? 'ميتفورمين 500' : 'Metformin 500');
+        await tester.enterText(fields.at(1),
+            arabic ? 'بعد الفطور وبعد العشاء' : 'After breakfast and after dinner');
+        await tester.pump(const Duration(milliseconds: 400));
+      },
     };
     for (final entry in screens.entries) {
       testWidgets('capture ${arabic ? 'ar' : 'en'} ${entry.key}${layout.suffix}',
@@ -253,6 +285,8 @@ void main() {
           ),
         );
         await tester.pump(const Duration(milliseconds: 600));
+        final open = afterPump[entry.key];
+        if (open != null) await open(tester);
         final boundary = key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
         await tester.runAsync(() async {
           final image = await boundary.toImage(pixelRatio: layout.ratio);
