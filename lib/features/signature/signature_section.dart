@@ -253,7 +253,11 @@ class _SignatureSectionState extends State<SignatureSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 12,
+          runSpacing: 6,
           children: [
             if (missed > 0)
               Container(
@@ -270,7 +274,6 @@ class _SignatureSectionState extends State<SignatureSection> {
                       ?.copyWith(color: scheme.onErrorContainer),
                 ),
               ),
-            const Spacer(),
             // A slash between numbers reorders in a right-to-left line, so
             // Arabic gets the word.
             Text(
