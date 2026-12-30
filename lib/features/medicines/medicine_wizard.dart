@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/widgets/medicine_art.dart';
@@ -423,9 +424,9 @@ class _MedicineWizardState extends State<MedicineWizard> {
               onPressed: () async {
                 final picked = await showDatePicker(
                   context: context,
-                  initialDate: _expiry ?? DateTime.now(),
-                  firstDate: DateTime.now().subtract(const Duration(days: 365)),
-                  lastDate: DateTime.now().add(const Duration(days: 3650)),
+                  initialDate: _expiry ?? clock.now(),
+                  firstDate: clock.now().subtract(const Duration(days: 365)),
+                  lastDate: clock.now().add(const Duration(days: 3650)),
                 );
                 if (picked != null) setState(() => _expiry = picked);
               },

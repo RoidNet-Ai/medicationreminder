@@ -28,6 +28,7 @@ class SettingsPage extends StatefulWidget {
 
 class _SettingsPageState extends State<SettingsPage> {
   late final MedicineStore _store = widget.store ?? MedicineStore();
+  bool _privacyOptions = false;
   bool get _ar => widget.state.lang == 'ar';
   String _t(String en, String ar) => _ar ? ar : en;
 
@@ -39,6 +40,9 @@ class _SettingsPageState extends State<SettingsPage> {
         if (mounted) setState(() {});
       });
     }
+    AdsInit.privacyOptionsRequired().then((value) {
+      if (mounted) setState(() => _privacyOptions = value);
+    });
   }
 
   Widget _languageCard(String code, String label) {
@@ -262,7 +266,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   title: Text(_t('Rate the app', 'قيّم التطبيق')),
                   onTap: ReviewPrompt.openStoreListing,
                 ),
-                if (AdsInit.privacyOptionsRequired)
+                if (_privacyOptions)
                   ListTile(
                     leading: const Icon(Icons.privacy_tip_outlined),
                     title: Text(_t('Ad privacy choices', 'خيارات خصوصية الإعلانات')),

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:clock/clock.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 enum ScheduleKind { daily, weekdays, interval, asNeeded }
@@ -214,9 +215,9 @@ class MedicineStore {
   String get selectedProfileId => _selectedProfileId;
   bool get loaded => _loaded;
   bool get hasTimes =>
-      activeItems.any((e) => e.timesForDay(DateTime.now()).isNotEmpty);
+      activeItems.any((e) => e.timesForDay(clock.now()).isNotEmpty);
   int get rewardedExtraSlots =>
-      (_rewardedUntil != null && _rewardedUntil!.isAfter(DateTime.now()))
+      (_rewardedUntil != null && _rewardedUntil!.isAfter(clock.now()))
           ? 2
           : 0;
 
@@ -252,7 +253,7 @@ class MedicineStore {
 
   Future<Profile> addProfile(String name) async {
     final profile = Profile(
-        id: 'p${DateTime.now().microsecondsSinceEpoch}',
+        id: 'p${clock.now().microsecondsSinceEpoch}',
         name: name.trim(),
         colorIndex: _profiles.length % 6);
     _profiles.add(profile);
@@ -281,7 +282,7 @@ class MedicineStore {
   }
 
   Future<void> grantRewardedSlots() async {
-    _rewardedUntil = DateTime.now().add(const Duration(days: 7));
+    _rewardedUntil = clock.now().add(const Duration(days: 7));
     await _prefs?.setString(_rewardedKey, _rewardedUntil!.toIso8601String());
   }
 
@@ -364,6 +365,19 @@ class MedicineStore {
         'profiles': _profiles.map((e) => e.toJson()).toList(),
         'medicines': _items.map((e) => e.toJson()).toList(),
       };
+
+  Future<void> clearAll() async {
+    _items.clear();
+    _profiles
+      ..clear()
+      ..add(const Profile(id: 'me', name: ''));
+    _selectedProfileId = 'me';
+    _rewardedUntil = null;
+    await _persist();
+    await _persistProfiles();
+    await _prefs?.setString(_selectedKey, _selectedProfileId);
+    await _prefs?.remove(_rewardedKey);
+  }
 
   Future<void> importData(Map<String, Object?> data) async {
     final profiles = data['profiles'] as List<dynamic>? ?? const [];
