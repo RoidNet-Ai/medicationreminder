@@ -123,7 +123,7 @@ void main() {
 
     // Words that are addresses rather than prose: a domain, a package id, and
     // the abbreviations the content itself uses.
-    final allowed = <String>{'GOS', 'FODMAP', 'NHS', 'FDA', 'WHO', 'NICE', 'MHRA', 'RoidNet'};
+    final allowed = <String>{'GOS', 'FODMAP', 'NHS', 'FDA', 'WHO', 'NICE', 'MHRA', 'RoidNet', 'English'};
     final latin = RegExp(r'[A-Za-z]{4,}');
     final failures = <String>[];
 

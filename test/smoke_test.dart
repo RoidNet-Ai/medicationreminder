@@ -6,7 +6,7 @@ import 'package:medicationreminder/data/app_spec.dart';
 
 void main() {
   testWidgets('home renders the app name and the guide entry', (tester) async {
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({'onboarded': true});
     final state = AppState();
     await state.load();
     await tester.pumpWidget(AppRoot(state: state));

@@ -54,11 +54,6 @@ class _GuidePageState extends State<GuidePage> {
                 padding: const EdgeInsets.only(bottom: 8),
                 child: ItemCard(item: item, lang: lang),
               ),
-            Padding(
-              padding: const EdgeInsets.only(left: 4, top: 2),
-              child: Text('${lat(section.items.length)} ${t('items', lang)}',
-                  style: Theme.of(context).textTheme.bodySmall),
-            ),
           ],
         ],
       ),
