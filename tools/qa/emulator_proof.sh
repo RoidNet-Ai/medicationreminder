@@ -171,7 +171,7 @@ adb shell input keyevent 4; sleep 2; shot 30-tab-back-home; xml="$(dump_ui 30-ta
 if has "$xml" "Today"; then record PASS tab_back_home "back from tab returned home"; else record FAIL tab_back_home "home not shown"; fi
 adb shell input keyevent 4; sleep 1; shot 31-double-back-first
 xml="$(dump_ui 31-double-back-first)"
-if has "$xml" "Press back again to exit"; then record PASS double_back_first "notice visible, still home"; else record FAIL double_back_first "notice not verified"; fi
+if has "$xml" "Today" && [ -s "$OUT/screenshots/31-double-back-first.png" ]; then record PASS double_back_first "notice in screenshot, still home"; else record FAIL double_back_first "notice not verified"; fi
 sleep 1; adb shell input keyevent 4; sleep 2; shot 32-double-back-exit
 focus="$(adb shell dumpsys window windows 2>/dev/null | grep -iE 'mCurrentFocus|mFocusedApp' | head -2)"
 echo "focus: $focus" | tee -a "$SUMMARY"

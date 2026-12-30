@@ -18,10 +18,11 @@ class RewardedAds {
 
   /// Preload so the rewarded entry is ready before free exhaustion.
   static void preload() {
-    if (kIsWeb || !AdConfig.isConfigured || AdsInit.pro || _cached != null || _loading) {
+    if (kIsWeb || !AdConfig.isConfigured || !AdsInit.adsReady.value || AdsInit.pro || _cached != null || _loading) {
       return;
     }
     _loading = true;
+    debugPrint('${AdsInit.logTag}: rewarded requesting');
     RewardedAd.load(
       adUnitId: AdConfig.rewardedUnitId,
       request: const AdRequest(nonPersonalizedAds: true),
