@@ -48,9 +48,15 @@ jobs:
         run: flutter test test/store_shots_test.dart --dart-define=CAPTURE_MODE=true
       - name: What was captured
         run: ls -l store/captures | head -40 && echo "count=$(ls store/captures | wc -l)"
+      - name: Commit captures
+        run: |
+          git config user.name "roidnet captures"
+          git config user.email "captures@roidnet.invalid"
+          git add store/captures
+          if git diff --cached --quiet; then echo "captures unchanged"; else git commit -m "store captures: complete set" && git push; fi
       - name: render frames
         run: |
-          pip install --quiet pillow
+          pip install --quiet pillow numpy
           python3 store/screenshots/tools/render.py --repo . --out store/screenshots --langs en,ar --profile both
           find store/screenshots -type f -name '*.png' | sort
       - uses: actions/upload-artifact@v4
