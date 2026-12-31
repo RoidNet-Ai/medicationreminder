@@ -1,0 +1,45 @@
+Medication Reminder: Pill Log - App Review notes
+
+Purpose: medication reminders and a dose record for adults and
+caregivers. The user adds each medicine, gets a reminder at each dose
+time, and marks Taken, Skipped, or snoozes for 15 minutes. History
+shows a calendar, day streak and every record. Stock and expiry
+warnings help refill in time.
+
+No account or sign-in, and no demo account exists: everything is
+reachable immediately. Medicines and records stay on the device; there
+is no server for them. Backup export/import is a file the user moves
+themselves through the system share sheet / file picker.
+
+How to review: finish the short onboarding (one question per page),
+close the paywall to see the discount offer, close that to reach home.
+Add a medicine from Medicines with the one-question wizard (who it is
+for, name and strength, form and color, schedule, times, stock and
+expiry, late-dose rule). Today logs Taken/Skipped/snooze. History
+shows calendar/streak and edit/delete for every record. Settings has
+language, backup export/import, Restore Purchases and contact.
+
+Free tier: 5 medicines, reminders, today and history. A rewarded ad
+adds 2 more medicines for 7 days.
+
+What Pro unlocks: removes all ads and the medicine/profile limits and
+opens the appointment sheet. Products (USD base, stores localize):
+pro_weekly 1.99, pro_monthly 3.99, pro_yearly 14.99 with 7-day free
+trial, pro_lifetime 24.99; discount offer: pro_yearly_discount 9.99,
+pro_lifetime_discount 14.99. Apple product ids carry the
+com.roidnet.medicationreminder prefix. Restore Purchases is on the
+paywall and in Settings.
+
+External services: RevenueCat for purchases, Google AdMob for
+non-personalized ads. No App Tracking Transparency prompt and no
+tracking. No analytics, no AI, no account.
+
+Health position: this app only reminds and keeps the user's own
+record. It is not a medical device, does not diagnose, choose a dose
+or advise treatment, and tells the user to follow their doctor or
+pharmacist.
+
+Regional differences: Arabic UI shows a WhatsApp contact button;
+English UI shows a support email button first (info@roidnet.com).
+Content and reminders are otherwise the same worldwide. English and
+Arabic with full RTL and Latin digits.
