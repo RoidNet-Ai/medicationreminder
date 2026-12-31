@@ -221,6 +221,11 @@ void main() {
       'report': (s) => ReportPage(state: s),
       'guide': (s) => GuidePage(state: s),
       'settings': (s) => SettingsPage(state: s),
+      'medicines': (s) => MedicinesPage(store: MedicineStore(), arabic: arabic),
+      'clinic': (s) => ClinicSheetPage(state: s),
+      'history': (s) => HistoryPage(state: s, store: MedicineStore()),
+      'trends': (s) => TrendsPage(state: s),
+      'about': (s) => AboutPage(state: s),
     };
     for (final entry in screens.entries) {
       testWidgets('capture ${arabic ? 'ar' : 'en'} ${entry.key}${layout.suffix}',
