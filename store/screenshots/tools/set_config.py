@@ -21,7 +21,7 @@ APP = {
     # Store art lives here, not in test/goldens: these are frames, not
     # regression goldens.
     "captures_dir": "store/captures",
-    "captures_commit": "bc251ce",
+    "captures_commit": "016ed4af56cd06738c98554eb1dd5497a630c54d",
 }
 
 # capture, offset, caption en, caption ar, bottom cut {store: (en, ar)}
@@ -29,7 +29,7 @@ APPLE = [
     # The header is left out: the brand line above the card already says the
     # app's name, and a frame never prints it twice.
     ("home",    178, "The whole day's doses, and which ones are already taken",
-                     "جرعات اليوم كاملة، وما أُخذ منها بالفعل",
+                     "جرعات اليوم كاملة، وما تم أخذه منها",
                      {"apple": (2344, 2309), "play": (1800, 1835)}),
     ("log",     (178, 201), "Every entry keeps the side effects and the notes with it",
                      "كل تسجيل يحفظ الأعراض الجانبية والملاحظات معه",
@@ -40,7 +40,7 @@ APPLE = [
     # one: at the English number the cut landed inside the closing paragraph
     # and sliced a line of text in half.
     ("program", 178, "Seven days of doses, counted the way they actually happened",
-                     "سبعة أيام من الجرعات، محسوبة كما حدثت فعلًا",
+                     "7 أيام من الجرعات كما حدثت فعلا",
                      {"apple": (2303, 2255), "play": (1824, 1826)}),
     ("report",  178, "The whole fortnight on one page, ready to read out",
                      "أسبوعان كاملان في صفحة واحدة، جاهزة لتقرأها بصوت مسموع",
@@ -49,11 +49,16 @@ APPLE = [
     # up, the field's own bottom border is sliced by the card top, and a sliced
     # border reads as breakage. Checked by eye at three offsets before this one.
     ("guide",   (380, 380), "The rules that matter when a dose slips",
-                     "القواعد التي تهمّ عندما تفوتك جرعة",
+                     "القواعد المهمة عندما تفوتك جرعة",
                      {"apple": (2514, 2514), "play": (1995, 1996)}),
+    ("settings", 178, "Reminders and export in your control", "التنبيهات والتصدير تحت تحكمك", {"apple": (2344, 2309), "play": (1800, 1835)}),
+    ("medicines", 178, "Your medicines and their times in one list", "أدويتك ومواعيدها في قائمة واحدة", {"apple": (2344, 2309), "play": (1800, 1835)}),
+    ("about", 178, "Your record stays on your phone", "سجلك يبقى على هاتفك", {"apple": (2344, 2309), "play": (1800, 1835)}),
+    ("history", 178, "Your dose history, day by day", "سجل جرعاتك يوما بعد يوم", {"apple": (2344, 2309), "play": (1800, 1835)}),
+    ("trends", 178, "See your pattern over time", "اعرف نمطك مع مرور الوقت", {"apple": (2344, 2309), "play": (1800, 1835)}),
 ]
 
-PLAY = APPLE[:5]
+PLAY = APPLE[:8]
 
 SEARCH = {
     "capture": "home",
@@ -94,6 +99,17 @@ OFFSETS = {
     # opens too: the page title and its subtitle are the app repeating itself.
     ("ipad", "guide", "en"): 262,
     ("ipad", "guide", "ar"): 264,
+    ("ipad", "medicines", "en"): 88,
+    ("ipad", "medicines", "ar"): 88,
+    ("ipad", "clinic", "en"): 88,
+    ("ipad", "clinic", "ar"): 88,
+    ("ipad", "history", "en"): 88,
+    ("ipad", "history", "ar"): 88,
+    ("ipad", "trends", "en"): 88,
+    ("ipad", "trends", "ar"): 88,
+    ("ipad", "about", "en"): 88,
+    ("ipad", "about", "ar"): 88,
+
 }
 
 # The unit every offset above is measured in. Two apps, two units, one name:

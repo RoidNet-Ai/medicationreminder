@@ -27,6 +27,12 @@ import 'package:medicationreminder/features/log/log_page.dart';
 import 'package:medicationreminder/features/program/program_page.dart';
 import 'package:medicationreminder/features/report/report_page.dart';
 import 'package:medicationreminder/features/settings/settings_page.dart';
+import 'package:medicationreminder/features/medicines/medicines_page.dart';
+import 'package:medicationreminder/features/medicines/medicine_store.dart';
+import 'package:medicationreminder/features/clinic/clinic_sheet_page.dart';
+import 'package:medicationreminder/features/history/history_page.dart';
+import 'package:medicationreminder/features/trends/trends_page.dart';
+import 'package:medicationreminder/features/about/about_page.dart';
 import 'package:medicationreminder/data/app_spec.dart';
 
 Map<String, Object?> _entry(String date, String medicine, int taken, int missed,
@@ -208,13 +214,18 @@ void main() {
   ];
   for (final layout in layouts) {
   for (final arabic in [false, true]) {
-    final screens = <String, Widget Function(AppState)>{
-      'home': (s) => HomePage(state: s),
-      'log': (s) => LogPage(state: s),
-      'program': (s) => ProgramPage(state: s),
-      'report': (s) => ReportPage(state: s),
-      'guide': (s) => GuidePage(state: s),
-      'settings': (s) => SettingsPage(state: s),
+    final screens = <String, Widget Function(AppState, MedicineStore)>{
+      'home': (s, store) => HomePage(state: s),
+      'log': (s, store) => LogPage(state: s),
+      'program': (s, store) => ProgramPage(state: s),
+      'report': (s, store) => ReportPage(state: s),
+      'guide': (s, store) => GuidePage(state: s),
+      'settings': (s, store) => SettingsPage(state: s),
+      'medicines': (s, store) => MedicinesPage(store: store, arabic: arabic),
+      'clinic': (s, store) => ClinicSheetPage(state: s),
+      'history': (s, store) => HistoryPage(state: s, store: store),
+      'trends': (s, store) => TrendsPage(state: s),
+      'about': (s, store) => AboutPage(state: s),
     };
     for (final entry in screens.entries) {
       testWidgets('capture ${arabic ? 'ar' : 'en'} ${entry.key}${layout.suffix}',
@@ -226,6 +237,8 @@ void main() {
         debugDisableShadows = false; // real soft shadows, not solid shapes
         addTearDown(() => debugDisableShadows = true);
         final state = await _boot(arabic: arabic);
+        final store = MedicineStore();
+        await store.load();
         tester.view.physicalSize = layout.size;
         tester.view.devicePixelRatio = layout.ratio;
         addTearDown(tester.view.resetPhysicalSize);
@@ -248,7 +261,7 @@ void main() {
               locale: arabic ? const Locale('ar') : const Locale('en'),
               supportedLocales: const [Locale('en'), Locale('ar')],
               localizationsDelegates: GlobalMaterialLocalizations.delegates,
-              home: entry.value(state),
+              home: entry.value(state, store),
             ),
           ),
         );
