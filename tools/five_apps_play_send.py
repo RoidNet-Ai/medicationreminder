@@ -330,7 +330,7 @@ def png_size(path):
 def upload_images(ps, eid):
     jobs = []
     for loc, lang in (("en-US", "en"), ("ar", "ar")):
-        phone = sorted(glob.glob(f"{APP_SRC}/store/screenshots/google-play/{lang}/[0-9][0-9].png"))
+        phone = sorted(glob.glob(f"{APP_SRC}/store/screenshots/google-play/{lang}/[0-9][0-9].png"))[:8]
         tablet = sorted(glob.glob(f"{APP_SRC}/store/screenshots/ipad/{lang}/[0-9][0-9].png"))[:8]
         jobs += [
             (loc, "icon", [f"{APP_SRC}/store/icon-512.png"], True),
