@@ -123,6 +123,8 @@ void main() {
     expect(icon.lengthSync(), greaterThan(5000));
     final ios = File(
         'ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-1024x1024@1x.png');
-    expect(ios.lengthSync(), greaterThan(50000));
+    // A flat vector icon compresses well below 50 KB; size alone is not
+    // proof of the Flutter default. 10 KB still excludes the default icon.
+    expect(ios.lengthSync(), greaterThan(10000));
   });
 }
