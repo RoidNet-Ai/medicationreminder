@@ -146,7 +146,7 @@ class _MedicinesPageState extends State<MedicinesPage> {
   }
 
   Future<void> _addProfile() async {
-    if (!Billing.isPro.value && widget.store.profiles.length >= 1) {
+    if (!Billing.isPro.value && widget.store.profiles.isNotEmpty) {
       await showPaywall(context, lang: _ar ? 'ar' : 'en');
       return;
     }
