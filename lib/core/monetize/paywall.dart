@@ -147,8 +147,9 @@ class _PaywallSheetState extends State<PaywallSheet> {
                 onPressed: _busy
                     ? null
                     : () async {
+                        final navigator = Navigator.of(context);
                         final ok = await Billing.restore();
-                        if (ok && mounted) Navigator.of(context).pop(true);
+                        if (ok && mounted) navigator.pop(true);
                       },
                 child: Text(_t('Restore purchase', 'استعادة الشراء')),
               ),
