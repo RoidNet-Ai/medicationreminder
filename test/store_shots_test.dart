@@ -27,6 +27,12 @@ import 'package:medicationreminder/features/log/log_page.dart';
 import 'package:medicationreminder/features/program/program_page.dart';
 import 'package:medicationreminder/features/report/report_page.dart';
 import 'package:medicationreminder/features/settings/settings_page.dart';
+import 'package:medicationreminder/features/medicines/medicines_page.dart';
+import 'package:medicationreminder/features/medicines/medicine_store.dart';
+import 'package:medicationreminder/features/clinic/clinic_sheet_page.dart';
+import 'package:medicationreminder/features/history/history_page.dart';
+import 'package:medicationreminder/features/trends/trends_page.dart';
+import 'package:medicationreminder/features/about/about_page.dart';
 import 'package:medicationreminder/data/app_spec.dart';
 
 Map<String, Object?> _entry(String date, String medicine, int taken, int missed,
