@@ -57,11 +57,13 @@ jobs:
         run: |
           git config user.name "roidnet captures"
           git config user.email "captures@roidnet.invalid"
-          git add store/captures
+          git add -f store/captures
           if git diff --cached --quiet; then echo "captures unchanged"; else git commit -m "store captures: complete set" && git push; fi
       - name: render frames
         run: |
           pip install --quiet pillow numpy
+          HEAD=$(git rev-parse HEAD)
+          sed -i "s/\"captures_commit\": \"[^\"]*\"/\"captures_commit\": \"$HEAD\"/" store/screenshots/tools/set_config.py
           python3 store/screenshots/tools/render.py --repo . --out store/screenshots --langs en,ar --profile both
           find store/screenshots -type f -name '*.png' | sort
       - uses: actions/upload-artifact@v4
