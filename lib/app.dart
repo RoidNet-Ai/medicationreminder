@@ -266,7 +266,7 @@ class _OnboardingPageState extends State<_OnboardingPage> {
                         }
                         if (!mounted) return;
                         if (_step == total - 1) {
-                          Navigator.of(context).pop();
+                          Navigator.of(this.context).pop();
                         } else {
                           setState(() => _step++);
                         }
