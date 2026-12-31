@@ -7,7 +7,8 @@ Nothing here is uploaded before Muhammad's APK test and his upload order.
 - App name: Medication Reminder: Pill Log
 - App Store subtitle: Never miss a dose time
 - Play short description: Dose reminders, stock alerts and a clear record. English and Arabic.
-- Keywords: medication reminder, pill reminder, medication tracker, dose log, pill alarm, medicine reminder
+- Apple keywords (95/100): medication,reminder,pill,tracker,dose,log,alarm,medicine,schedule,refill
+- Apple promotional text: A reminder at each dose time, a clear record, and stock warnings before you run out.
 
 Full description:
 
@@ -31,7 +32,8 @@ Privacy Policy: https://roidnet.com/links/app-privacy.html
 - App name: منبه الدواء: سجل الجرعات
 - App Store subtitle: لا تنسَ وقت جرعتك
 - Play short description: تذكير بالجرعات وتنبيه بالمخزون وسجل واضح. بالعربية والإنجليزية.
-- Keywords: تذكير الدواء, تذكير الحبوب, سجل الأدوية, منبه الدواء, جدول الجرعات
+- Apple keywords: تذكير,دواء,حبوب,جرعات,منبه,جدول,سجل,مخزون,صيدلية
+- Apple promotional text: تذكير في كل وقت جرعة، وسجل واضح، وتنبيه بالمخزون قبل أن ينتهي الدواء.
 
 Full description:
 
@@ -49,6 +51,18 @@ Full description:
 
 شروط الاستخدام: https://roidnet.com/links/app-terms.html
 سياسة الخصوصية: https://roidnet.com/links/app-privacy.html
+
+Play release notes / Apple What's New (EN):
+- Dose reminders with Taken, Skipped or remind me in 15 minutes
+- Stock and expiry warnings before you run out
+- Calendar, day streak and a clear record you can edit
+- English and Arabic with full right-to-left layout
+
+Play release notes / Apple What's New (AR):
+- تذكير بالجرعات مع «أخذتها» أو «تخطيتها» أو تذكير بعد 15 دقيقة
+- تنبيه بالمخزون وتاريخ الانتهاء قبل أن ينتهي الدواء
+- تقويم وأيام متتالية وسجل واضح يمكنك تعديله
+- بالعربية والإنجليزية مع اتجاه كامل من اليمين إلى اليسار
 
 ## Screenshot headlines
 
