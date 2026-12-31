@@ -53,7 +53,7 @@ APPLE = [
                      {"apple": (2514, 2514), "play": (1995, 1996)}),
     ("settings", 178, "Reminders and export in your control", "التنبيهات والتصدير تحت تحكمك", {"apple": (2344, 2309), "play": (1800, 1835)}),
     ("medicines", 178, "Your medicines and their times in one list", "أدويتك ومواعيدها في قائمة واحدة", {"apple": (2344, 2309), "play": (1800, 1835)}),
-    ("clinic", 178, "A clear sheet to show at the clinic", "ورقة واضحة تعرضها في العيادة", {"apple": (2344, 2309), "play": (1800, 1835)}),
+    ("about", 178, "Your record stays on your phone", "سجلك يبقى على هاتفك", {"apple": (2344, 2309), "play": (1800, 1835)}),
     ("history", 178, "Your dose history, day by day", "سجل جرعاتك يوما بعد يوم", {"apple": (2344, 2309), "play": (1800, 1835)}),
     ("trends", 178, "See your pattern over time", "اعرف نمطك مع مرور الوقت", {"apple": (2344, 2309), "play": (1800, 1835)}),
 ]
