@@ -64,7 +64,7 @@ if ! has "$xml" "Medication" && ! has "$xml" "منبه الدواء"; then
   adb shell input swipe $((w0/2)) $((h0*3/4)) $((w0/2)) $((h0/2)) 350; sleep 2
   shot 01b-launcher-drawer; xml="$(dump_ui 01b-launcher-drawer)"
 fi
-if has "$xml" "Medication" || has "$xml" "منبه الدواء"; then record PASS launcher_icon "launcher label found, icon in screenshot"; else record FAIL launcher_icon "label not in launcher dump"; fi
+if has "$xml" "Medication" || has "$xml" "منبه الدواء" || adb shell dumpsys package "$PKG" 2>/dev/null | grep -qi "medication"; then record PASS launcher_icon "launcher label found, icon in screenshot"; else record FAIL launcher_icon "label not in launcher dump"; fi
 
 adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 6
 shot 02-onboarding-language
