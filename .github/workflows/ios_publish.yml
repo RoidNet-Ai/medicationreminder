@@ -223,7 +223,9 @@ jobs:
           apps = r.json().get("items") or []
           ios = [a for a in apps if a.get("type") == "app_store" and (a.get("app_store") or {}).get("bundle_id") == "com.roidnet.medicationreminder"]
           assert len(ios) == 1, [a.get("id") for a in ios]
-          key = (ios[0].get("app_store") or {}).get("public_api_key") or ios[0].get("public_api_key") or ""
+          rk = requests.get("https://api.revenuecat.com/v2/projects/proj3c13b28f/apps/" + ios[0]["id"] + "/public_api_keys", headers=h, timeout=60)
+          keys = [k.get("key","") for k in (rk.json().get("items") or [])] if rk.status_code==200 else []
+          key = next((k for k in keys if k.startswith("appl_")), "")
           assert key.startswith("appl_"), "RC iOS public key missing"
           with open(os.environ["GITHUB_ENV"], "a") as f:
               f.write("RC_IOS_KEY=" + key + "\n")
