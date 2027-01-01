@@ -28,12 +28,39 @@ jobs:
         with:
           name: release-apk
           path: apk
-      - name: Icon entries inside the proved APK
+      - name: Icon pixels inside the proved APK
         run: |
-          APK=$(find apk -name '*.apk' | head -1)
-          echo "APK=$APK"
-          unzip -l "$APK" | grep -i ic_launcher | tee apk-icon-entries.txt
-          test -s apk-icon-entries.txt
+          pip install --quiet pillow
+          python3 - <<'PYEOF'
+          import glob, io, zipfile
+          from PIL import Image
+          apk = glob.glob('apk/**/*.apk', recursive=True)[0]
+          print('APK=' + apk)
+          z = zipfile.ZipFile(apk)
+          # Release resource names are shrunk (res/CH.png), so prove the
+          # icon by pixels: the adaptive foreground and the xxxhdpi
+          # mipmap in the APK must match the repository files exactly.
+          targets = [
+              'android/app/src/main/res/drawable-xxxhdpi/ic_launcher_foreground.png',
+              'android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png',
+          ]
+          pngs = []
+          for name in z.namelist():
+              if name.endswith('.png'):
+                  try:
+                      pngs.append((name, Image.open(io.BytesIO(z.read(name))).convert('RGBA')))
+                  except Exception:
+                      pass
+          lines = []
+          for target in targets:
+              want = Image.open(target).convert('RGBA')
+              hit = [n for n, im in pngs if im.size == want.size and list(im.getdata()) == list(want.getdata())]
+              print(target, want.size, 'APK entries', hit)
+              assert hit, 'icon pixels not found in APK: ' + target
+              lines.append(target + ' -> ' + ','.join(hit))
+          open('apk-icon-entries.txt', 'w').write('\n'.join(lines) + '\n')
+          print('in-APK icon pixel proof OK')
+          PYEOF
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
