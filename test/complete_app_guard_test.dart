@@ -70,6 +70,12 @@ void main() {
     expect(store.rewardedExtraSlots, 2);
   });
 
+  test('free tier covers two people before the paywall', () {
+    final page =
+        File('lib/features/medicines/medicines_page.dart').readAsStringSync();
+    expect(page.contains('profiles.length >= 2'), isTrue);
+  });
+
   test('products include discount offers', () {
     expect(IapConfig.productIds,
         ['pro_weekly', 'pro_monthly', 'pro_yearly', 'pro_lifetime']);
