@@ -18,7 +18,7 @@ Add a medicine one question at a time: who it is for, name and strength, form an
 
 See today's doses, tap Taken or Skipped, or ask for another reminder in 15 minutes. History shows a calendar, your day streak and every record, and you can edit or delete any record. Search, archive, export a backup and import it later. Low stock and expiry warnings help you refill in time.
 
-Free: 5 medicines, reminders, today and history. Watch an ad to add 2 more medicines for 7 days. Pro removes ads and limits and adds more people and the appointment sheet.
+Free: 5 medicines for 2 people, reminders, today and history. Watch an ad to add 2 more medicines for 7 days. Pro removes ads and limits and adds more people and the appointment sheet.
 
 The free version shows non-personalised ads. No account. Medicines and records stay on this phone unless you copy a backup.
 
@@ -43,7 +43,7 @@ Full description:
 
 اعرف جرعات اليوم، واضغط «أخذتها» أو «تخطيتها»، أو اطلب تذكيرًا آخر بعد 15 دقيقة. يعرض السجل تقويمًا وأيامك المتتالية وكل تسجيل، ويمكنك تعديل أي تسجيل أو حذفه. ابحث وأرشف وانسخ نسخة احتياطية واستوردها لاحقًا. ينبّهك التطبيق عند قلة المخزون وقبل انتهاء الدواء.
 
-المجاني: 5 أدوية وتذكير وجرعات اليوم والسجل. شاهد إعلانًا لإضافة دواءين لمدة 7 أيام. تزيل النسخة الكاملة الإعلانات والحدود وتضيف أشخاصًا أكثر وورقة الموعد.
+المجاني: 5 أدوية لشخصين، وتذكير وجرعات اليوم والسجل. شاهد إعلانًا لإضافة دواءين لمدة 7 أيام. تزيل النسخة الكاملة الإعلانات والحدود وتضيف أشخاصًا أكثر وورقة الموعد.
 
 تعرض النسخة المجانية إعلانات غير مخصصة. بلا حساب. تبقى الأدوية والسجلات على هذا الهاتف ما لم تنسخ نسخة احتياطية.
 
