@@ -146,7 +146,9 @@ class _MedicinesPageState extends State<MedicinesPage> {
   }
 
   Future<void> _addProfile() async {
-    if (!Billing.isPro.value && widget.store.profiles.isNotEmpty) {
+    // Free covers two people (you and one family member), as the store
+    // screenshots promise; Pro removes the limit.
+    if (!Billing.isPro.value && widget.store.profiles.length >= 2) {
       await showPaywall(context, lang: _ar ? 'ar' : 'en');
       return;
     }
